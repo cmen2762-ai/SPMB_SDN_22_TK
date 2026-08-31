@@ -110,12 +110,12 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <span id="header-tapel-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-brand-50 text-brand-700 border border-brand-200">TA 2026/2027</span>
+                            <span id="header-tapel-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-brand-50 text-brand-700 border border-brand-200">TA -</span>
                             <span id="header-status-badge" class="text-xs text-emerald-600 font-semibold flex items-center gap-1">
                                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Pendaftaran Dibuka
                             </span>
                             <span id="sync-status-indicator" class="hidden sm:inline-flex items-center gap-1 text-[10px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
-                                <i class="fa-solid fa-arrows-rotate animate-spin text-brand-500"></i> Sync
+                                <i class="fa-solid fa-arrows-rotate animate-spin text-brand-500"></i> Sync Sheet
                             </span>
                         </div>
                         <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">SDN 22 TANAH KERAS</h1>
@@ -368,7 +368,7 @@
                         </div>
                         <div class="text-right hidden sm:block bg-white/10 p-3 rounded-2xl border border-white/20">
                             <div class="text-xs text-sky-100">Tahun Ajaran</div>
-                            <div id="form-header-tapel" class="text-lg font-extrabold text-white">2026 / 2027</div>
+                            <div id="form-header-tapel" class="text-lg font-extrabold text-white">-</div>
                         </div>
                     </div>
                 </div>
@@ -657,7 +657,7 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <button onclick="fetchDataFromGAS(true)" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
-                                <i class="fa-solid fa-arrows-rotate"></i> Tarik Data
+                                <i class="fa-solid fa-arrows-rotate"></i> Sync Sheet
                             </button>
                             <button onclick="exportToExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
                                 <i class="fa-solid fa-file-excel"></i> Ekspor Excel
@@ -836,19 +836,19 @@
                             <form onsubmit="handleSaveSettings(event)" class="space-y-4 max-w-xl text-xs">
                                 <div>
                                     <label class="block font-semibold text-slate-700 mb-1">Tahun Ajaran Aktif</label>
-                                    <input type="text" id="setting-tapel" value="2026/2027" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                                    <input type="text" id="setting-tapel" value="" placeholder="Contoh: 2026/2027" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
                                 </div>
                                 <div>
                                     <label class="block font-semibold text-slate-700 mb-1">Kuota Total Penerimaan Siswa</label>
-                                    <input type="number" id="setting-kuota" value="56" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                                    <input type="number" id="setting-kuota" value="" placeholder="Contoh: 56" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
                                 </div>
                                 <div>
                                     <label class="block font-semibold text-slate-700 mb-1">Nama Panitia / Penanggung Jawab SPMB <span class="text-red-500">*</span></label>
-                                    <input type="text" id="setting-nama-panitia" value="Nurhayati, S.Pd." required placeholder="Contoh: Nurhayati, S.Pd." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                                    <input type="text" id="setting-nama-panitia" value="" required placeholder="Contoh: Nama Panitia, S.Pd." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
                                 </div>
                                 <div>
                                     <label class="block font-semibold text-slate-700 mb-1">NIP Panitia SPMB (Opsional)</label>
-                                    <input type="text" id="setting-nip-panitia" value="19850312 201001 2 021" placeholder="Contoh: 19850312 201001 2 021" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                                    <input type="text" id="setting-nip-panitia" value="" placeholder="Contoh: 19850312 201001 2 021" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
                                 </div>
                                 <div>
                                     <label class="block font-semibold text-slate-700 mb-1">Status Pendaftaran Online</label>
@@ -873,7 +873,7 @@
     <!-- FOOTER PUBLIK -->
     <footer id="main-footer" class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-auto">
         <div class="max-w-7xl mx-auto px-4 space-y-2">
-            <p class="font-semibold text-slate-700">&copy; 2026 SDN 22 Tanah Keras</p>
+            <p class="font-semibold text-slate-700">&copy; 2026 SDN 22 Tanah Keras. Hak Cipta Dilindungi.</p>
             <p>"Motto : Melayani Dengan Hati, Pendidikan Berkualitas Prestasi Pasti"</p>
         </div>
     </footer>
@@ -889,7 +889,7 @@
                     <img src="https://iili.io/CpYvzKb.png" alt="Logo Admin" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/56x56/0369a1/ffffff?text=SDN+22';">
                 </div>
                 <h3 class="text-lg font-bold text-slate-900 mt-2">Autentikasi Admin</h3>
-                <p class="text-xs text-slate-500">Masukkan username & kata sandi</p>
+                <p class="text-xs text-slate-500">Masukkan username & kata sandi operator SDN 22 Tanah Keras</p>
             </div>
 
             <form onsubmit="handleAdminLogin(event)" class="space-y-4">
@@ -1055,7 +1055,7 @@
                 <!-- Judul Formulir -->
                 <div class="text-center my-1.5">
                     <h3 class="text-[11.5px] font-extrabold uppercase tracking-wider text-slate-900">TANDA BUKTI PENDAFTARAN SPMB ONLINE</h3>
-                    <p class="text-[9.5px] font-semibold text-slate-600">Tahun Ajaran <span id="pdf-tapel-header">2026 / 2027</span></p>
+                    <p class="text-[9.5px] font-semibold text-slate-600">Tahun Ajaran <span id="pdf-tapel-header">-</span></p>
                 </div>
 
                 <!-- Info No Registrasi & Tanggal -->
@@ -1195,20 +1195,12 @@
                 <div class="grid grid-cols-2 text-center text-[8.5pt] pt-2">
                     <div class="flex flex-col justify-between" style="min-height: 90px;">
                         <div>
-                            <p class="text-slate-600">Orang Tua / Wali Calon Siswa,</p>
-                        </div>
-                        <div class="pt-12">
-                            <p class="font-bold text-slate-900" id="pdf-ttd-wali">( ........................................ )</p>
-                        </div>
-                    </div>
-                    <div class="flex flex-col justify-between" style="min-height: 90px;">
-                        <div>
-                            <p class="text-slate-600">Tanah Keras, <span id="pdf-tgl-ttd">28 Agustus 2026</span></p>
+                            <p class="text-slate-600">Tanah Keras, <span id="pdf-tgl-ttd">-</span></p>
                             <p class="text-slate-600 font-semibold">Panitia SPMB SDN 22 Tanah Keras,</p>
                         </div>
                         <div class="pt-10">
-                            <p class="font-bold text-slate-900" id="pdf-nama-panitia">Nurhayati, S.Pd.</p>
-                            <p class="text-[8.5pt] text-slate-600" id="pdf-nip-panitia">NIP. 19850312 201001 2 021</p>
+                            <p class="font-bold text-slate-900" id="pdf-nama-panitia">-</p>
+                            <p class="text-[8.5pt] text-slate-600" id="pdf-nip-panitia"></p>
                         </div>
                     </div>
                 </div>
@@ -1250,7 +1242,7 @@
             <!-- Judul Laporan -->
             <div class="text-center my-2">
                 <h3 class="text-xs font-extrabold uppercase underline tracking-wider text-slate-900">LAPORAN REKAPITULASI PENDAFTARAN SPMB ONLINE</h3>
-                <p class="text-[9px] font-semibold text-slate-600">Tahun Ajaran <span id="rekap-print-tapel">2026 / 2027</span> | Tanggal Cetak: <span id="rekap-print-date">28 Agustus 2026</span></p>
+                <p class="text-[9px] font-semibold text-slate-600">Tahun Ajaran <span id="rekap-print-tapel">-</span> | Tanggal Cetak: <span id="rekap-print-date">-</span></p>
             </div>
 
             <!-- Ringkasan Statistik -->
@@ -1290,8 +1282,8 @@
                     <div class="h-10 flex items-center justify-center">
                         <span class="text-[8px] text-slate-400 italic">[Cap / TTD Panitia]</span>
                     </div>
-                    <p class="font-bold underline text-slate-900" id="rekap-print-nama-panitia">Nurhayati, S.Pd.</p>
-                    <p class="text-[8px] text-slate-500" id="rekap-print-nip-panitia">NIP. 19850312 201001 2 021</p>
+                    <p class="font-bold underline text-slate-900" id="rekap-print-nama-panitia">-</p>
+                    <p class="text-[8px] text-slate-500" id="rekap-print-nip-panitia"></p>
                 </div>
             </div>
 
@@ -1301,10 +1293,9 @@
 
     <!-- JAVASCRIPT LOGIC ENGINE WITH GOOGLE SHEET API INTEGRATION -->
     <script>
-        // CONFIG & STATE GOOGLE SHEET API (TERCONNECTED KE WEB APP URL ANDA)
-        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwDS-YRVPiL3uI7gR2CoRjOBlHZB2K-j3DDJBD5QRx80_XaKfU9Ozw1q_V3BJKLRIL4/exec';
+        // CONFIG & STATE GOOGLE SHEET API
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzyd-Y2KbcSWpBJWitua-1sXDaral-irnr3fQs4Zk0nlBoc0p--MiMTrw3ZpNST44qU/exec';
         let gasWebAppUrl = DEFAULT_GAS_URL;
-        // Simpan URL baru ini langsung ke localStorage agar tersinkronisasi
         localStorage.setItem('SPMB_GAS_URL', DEFAULT_GAS_URL);
         
         let studentsData = [];
@@ -1312,10 +1303,10 @@
         let tempBase64Photo = '';
         let isAdminLoggedIn = false;
         let isRegistrationOpen = true;
-        let namaPanitiaSpmb = 'Nurhayati, S.Pd.';
-        let nipPanitiaSpmb = '19850312 201001 2 021';
-        let kuotaTotalSpmb = 56;
-        let tahunAjaranAktif = '2026/2027';
+        let namaPanitiaSpmb = '';
+        let nipPanitiaSpmb = '';
+        let kuotaTotalSpmb = 0;
+        let tahunAjaranAktif = '';
 
         window.addEventListener('DOMContentLoaded', () => {
             const gasInput = document.getElementById('setting-gas-url');
@@ -1323,15 +1314,11 @@
             
             updatePublicStats();
             
-            // Otomatis tarik data saat halaman dibuka
             if (gasWebAppUrl) {
                 fetchDataFromGAS(false);
             }
         });
 
-        /* ========================================================= */
-        /* INTEGRASI GOOGLE APPS SCRIPT API ENGINE                  */
-        /* ========================================================= */
         async function fetchDataFromGAS(showToastMsg = true) {
             if (!gasWebAppUrl) {
                 if (showToastMsg) showToast('URL Google Script belum diatur di Pengaturan Admin!', 'warning');
@@ -1351,13 +1338,12 @@
                         studentsData = result.students;
                     }
                     if (result.settings) {
-                        tahunAjaranAktif = result.settings.tapel || '2026/2027';
-                        kuotaTotalSpmb = result.settings.kuota || 56;
-                        namaPanitiaSpmb = result.settings.namaPanitia || 'Nurhayati, S.Pd.';
-                        nipPanitiaSpmb = result.settings.nipPanitia || '19850312 201001 2 021';
+                        tahunAjaranAktif = result.settings.tapel || '';
+                        kuotaTotalSpmb = result.settings.kuota || 0;
+                        namaPanitiaSpmb = result.settings.namaPanitia || '';
+                        nipPanitiaSpmb = result.settings.nipPanitia || '';
                         isRegistrationOpen = (result.settings.statusSpmb === 'buka');
 
-                        // Update Form Inputs in Setting Tab
                         if (document.getElementById('setting-tapel')) document.getElementById('setting-tapel').value = tahunAjaranAktif;
                         if (document.getElementById('setting-kuota')) document.getElementById('setting-kuota').value = kuotaTotalSpmb;
                         if (document.getElementById('setting-nama-panitia')) document.getElementById('setting-nama-panitia').value = namaPanitiaSpmb;
@@ -1378,7 +1364,6 @@
                 updateGASStatusBadge(false);
             } finally {
                 if (syncIndicator) syncIndicator.classList.add('hidden');
-                hideSplashModal();
             }
         }
 
@@ -1698,17 +1683,17 @@
             const submitBtn = document.getElementById('btn-submit-form');
             if (submitBtn) {
                 submitBtn.disabled = true;
-                submitBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Memproses & Mengunggah...`;
+                submitBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Memproses & Menyimpan Data...`;
             }
 
-            // Generate No Registrasi Otomatis berdasarkan Tahun Berjalan (SPMB-SDN22TK-YYYYXX)
+            // ID sementara
             const currentYear = new Date().getFullYear();
             const countThisYear = studentsData.filter(s => s.id.includes(currentYear.toString())).length;
             const newSeqNumber = (countThisYear + 1).toString().padStart(2, '0');
-            const newStudentId = `SPMB-SDN22TK-${currentYear}${newSeqNumber}`;
+            const tempStudentId = `SPMB-SDN22TK-${currentYear}${newSeqNumber}`;
             
             const newStudent = {
-                id: newStudentId,
+                id: tempStudentId,
                 tahunPelajaran: tahunAjaranAktif,
                 nama: document.getElementById('reg-nama').value.trim(),
                 nik: nik,
@@ -1732,9 +1717,9 @@
                 tglDaftar: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
             };
 
-            // Kirim ke Google Apps Script
+            // Kirim ke Google Apps Script dengan penguncian antrean
             if (gasWebAppUrl) {
-                showToast('Mengirim data & mengunggah foto ke Google Drive...', 'info');
+                showToast('Mengirim data pendaftaran ke Google Sheet...', 'info');
                 try {
                     const response = await fetch(gasWebAppUrl, {
                         method: 'POST',
@@ -1742,12 +1727,26 @@
                         body: JSON.stringify({ action: 'registerStudent', student: newStudent })
                     });
                     const resJson = await response.json();
+                    
                     if (resJson.success && resJson.student) {
+                        newStudent.id = resJson.student.id || newStudent.id;
                         newStudent.foto = resJson.student.foto || '';
+                    } else if (!resJson.success) {
+                        showToast(resJson.error || 'Gagal menyimpan pendaftaran. Silakan coba lagi.', 'error');
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Kirim Pendaftaran`;
+                        }
+                        return;
                     }
                 } catch (err) {
                     console.error('GAS Post Register Error:', err);
-                    showToast('Data tersimpan secara lokal. Pastikan koneksi internet stabil!', 'warning');
+                    showToast('Terjadi kendala koneksi ke server. Silakan coba kirim kembali.', 'error');
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Kirim Pendaftaran`;
+                    }
+                    return;
                 }
             }
 
@@ -1766,9 +1765,9 @@
                 submitBtn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Kirim Pendaftaran`;
             }
 
-            showToast('Pendaftaran Berhasil Terkirim!', 'success');
-            switchTab('status', false);
+            showToast('Pendaftaran Berhasil Disimpan Secara Aman!', 'success');
             displayStatusResult(newStudent);
+            switchTab('status');
             const searchInput = document.getElementById('input-search-status');
             if (searchInput) searchInput.value = newStudent.id;
         }
@@ -2003,14 +2002,14 @@
         async function handleSaveSettings(event) {
             event.preventDefault();
             const tapel = (document.getElementById('setting-tapel')?.value || '').trim();
-            const kuota = parseInt(document.getElementById('setting-kuota')?.value) || 56;
+            const kuota = parseInt(document.getElementById('setting-kuota')?.value) || 0;
             const namaPanitia = (document.getElementById('setting-nama-panitia')?.value || '').trim();
             const nipPanitia = (document.getElementById('setting-nip-panitia')?.value || '').trim();
             const statusSpmb = document.getElementById('setting-status-spmb')?.value;
 
-            tahunAjaranAktif = tapel || '2026/2027';
+            tahunAjaranAktif = tapel;
             kuotaTotalSpmb = kuota;
-            namaPanitiaSpmb = namaPanitia || 'Nurhayati, S.Pd.';
+            namaPanitiaSpmb = namaPanitia;
             nipPanitiaSpmb = nipPanitia;
             isRegistrationOpen = (statusSpmb === 'buka');
 
@@ -2028,7 +2027,6 @@
                 }
             }
 
-            // Sync to Google Script
             if (gasWebAppUrl) {
                 try {
                     await fetch(gasWebAppUrl, {
@@ -2044,6 +2042,7 @@
                 }
             }
 
+            updatePublicStats();
             showToast('Pengaturan SPMB berhasil disimpan!', 'success');
         }
 
@@ -2472,11 +2471,11 @@
             const headerTapelEl = document.getElementById('header-tapel-badge');
             const formTapelEl = document.getElementById('form-header-tapel');
 
-            if (statKuotaEl) statKuotaEl.innerText = `${kuotaTotalSpmb} Kursi`;
+            if (statKuotaEl) statKuotaEl.innerText = kuotaTotalSpmb ? `${kuotaTotalSpmb} Kursi` : `0 Kursi`;
             if (statAccEl) statAccEl.innerText = `${accepted} Siswa`;
             if (statPendEl) statPendEl.innerText = `${pending} Siswa`;
-            if (headerTapelEl) headerTapelEl.innerText = `TA ${tahunAjaranAktif}`;
-            if (formTapelEl) formTapelEl.innerText = tahunAjaranAktif;
+            if (headerTapelEl) headerTapelEl.innerText = tahunAjaranAktif ? `TA ${tahunAjaranAktif}` : `TA -`;
+            if (formTapelEl) formTapelEl.innerText = tahunAjaranAktif || `-`;
         }
 
         function formatIndoDate(dateStr) {
