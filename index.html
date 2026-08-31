@@ -99,6 +99,59 @@
     <!-- TOAST NOTIFICATION CONTAINER -->
     <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
+    <!-- MODAL POPUP SPLASH: WELCOME & CONNECTING STATUS TO DATABASE -->
+    <div id="modal-splash-welcome" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-md flex items-center justify-center p-4 transition-all duration-500">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center space-y-6 shadow-2xl border border-slate-100 transform transition-all">
+            <!-- Logo Sekolah -->
+            <div class="relative w-20 h-20 mx-auto">
+                <div class="w-full h-full rounded-2xl bg-brand-50 p-2.5 border border-brand-100 flex items-center justify-center shadow-md">
+                    <img src="https://iili.io/CpYvzKb.png" alt="Logo SDN 22" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/80x80/0369a1/ffffff?text=SDN22';">
+                </div>
+                <div id="splash-icon-indicator" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs shadow-lg">
+                    <i class="fa-solid fa-arrows-rotate animate-spin"></i>
+                </div>
+            </div>
+
+            <!-- Sambutan -->
+            <div class="space-y-1">
+                <span class="inline-block px-3 py-1 rounded-full bg-brand-50 text-brand-700 font-bold text-xs uppercase tracking-wider border border-brand-200 mb-1">
+                    Portal Resmi SPMB
+                </span>
+                <h3 class="text-2xl font-extrabold text-slate-900 tracking-tight">Selamat Datang</h3>
+                <h4 class="text-base font-bold text-brand-700">SPMB SDN 22 TANAH KERAS</h4>
+                <p class="text-xs text-slate-500 italic mt-2 px-4">
+                    "Motto : Melayani Dengan Hati, Pendidikan Berkualitas Prestasi Pasti"
+                </p>
+            </div>
+
+            <!-- Box Status Koneksi & Database -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+                <div id="splash-status-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200">
+                    <i id="splash-badge-icon" class="fa-solid fa-spinner animate-spin text-sky-600"></i>
+                    <span id="splash-badge-text">Menghubungkan Server...</span>
+                </div>
+                
+                <p id="splash-status-text" class="text-xs text-slate-600 font-medium leading-relaxed">
+                    Sedang mengunggah & mengambil data dari Database Google Sheet...
+                </p>
+
+                <div id="splash-loading-bar" class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                    <div id="splash-progress-fill" class="bg-brand-600 h-full w-2/3 animate-pulse transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <!-- Action buttons (Tampil jika gagal terhubung) -->
+            <div id="splash-action-container" class="hidden flex gap-2 pt-1">
+                <button onclick="fetchDataFromGAS(true)" class="w-1/2 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-rotate-right"></i> Coba Ulang
+                </button>
+                <button onclick="hideSplashModal()" class="w-1/2 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+                    Lanjutkan Offline
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- HEADER / NAVIGATION PUBLIK -->
     <header id="main-header" class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -115,7 +168,7 @@
                                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Pendaftaran Dibuka
                             </span>
                             <span id="sync-status-indicator" class="hidden sm:inline-flex items-center gap-1 text-[10px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
-                                <i class="fa-solid fa-arrows-rotate animate-spin text-brand-500"></i> Sync
+                                <i class="fa-solid fa-arrows-rotate animate-spin text-brand-500"></i> Sync Sheet
                             </span>
                         </div>
                         <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">SDN 22 TANAH KERAS</h1>
@@ -657,7 +710,7 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <button onclick="fetchDataFromGAS(true)" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
-                                <i class="fa-solid fa-arrows-rotate"></i> Tarik Data
+                                <i class="fa-solid fa-arrows-rotate"></i> Sync Sheet
                             </button>
                             <button onclick="exportToExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
                                 <i class="fa-solid fa-file-excel"></i> Ekspor Excel
@@ -873,7 +926,7 @@
     <!-- FOOTER PUBLIK -->
     <footer id="main-footer" class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-auto">
         <div class="max-w-7xl mx-auto px-4 space-y-2">
-            <p class="font-semibold text-slate-700">&copy; 2026 SDN 22 Tanah Keras</p>
+            <p class="font-semibold text-slate-700">&copy; 2026 SDN 22 Tanah Keras. Hak Cipta Dilindungi.</p>
             <p>"Motto : Melayani Dengan Hati, Pendidikan Berkualitas Prestasi Pasti"</p>
         </div>
     </footer>
@@ -889,7 +942,7 @@
                     <img src="https://iili.io/CpYvzKb.png" alt="Logo Admin" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/56x56/0369a1/ffffff?text=SDN+22';">
                 </div>
                 <h3 class="text-lg font-bold text-slate-900 mt-2">Autentikasi Admin</h3>
-                <p class="text-xs text-slate-500">Masukkan username & kata sandi</p>
+                <p class="text-xs text-slate-500">Masukkan username & kata sandi operator SDN 22 Tanah Keras</p>
             </div>
 
             <form onsubmit="handleAdminLogin(event)" class="space-y-4">
@@ -1321,12 +1374,15 @@
 
         async function fetchDataFromGAS(showToastMsg = true) {
             if (!gasWebAppUrl) {
+                updateSplashStatus(false, 'URL Google Script belum diatur di sistem!');
                 if (showToastMsg) showToast('URL Google Script belum diatur di Pengaturan Admin!', 'warning');
                 return;
             }
 
             const syncIndicator = document.getElementById('sync-status-indicator');
             if (syncIndicator) syncIndicator.classList.remove('hidden');
+
+            showSplashModalConnecting();
 
             try {
                 if (showToastMsg) showToast('Mengambil data dari Google Sheet...', 'info');
@@ -1354,16 +1410,84 @@
                     updatePublicStats();
                     renderAdminDashboard();
                     updateGASStatusBadge(true);
+                    
+                    // Notifikasi sukses terhubung ke modal splash
+                    updateSplashStatus(true, 'TERHUBUNG ONLINE! Data Berhasil Dimuat');
                     if (showToastMsg) showToast('Data berhasil tersinkron dengan Google Sheet!', 'success');
                 } else {
+                    updateSplashStatus(false, 'Gagal memuat data: ' + result.error);
                     showToast('Gagal memuat data Google Sheet: ' + result.error, 'error');
                 }
             } catch (err) {
                 console.error('GAS Fetch Error:', err);
+                updateSplashStatus(false, 'GAGAL TERHUBUNG! Periksa koneksi internet Anda.');
                 if (showToastMsg) showToast('Gagal terhubung ke Google Script URL. Periksa koneksi atau URL!', 'error');
                 updateGASStatusBadge(false);
             } finally {
                 if (syncIndicator) syncIndicator.classList.add('hidden');
+            }
+        }
+
+        function showSplashModalConnecting() {
+            const splash = document.getElementById('modal-splash-welcome');
+            if (splash) splash.classList.remove('hidden');
+
+            const badge = document.getElementById('splash-status-badge');
+            const badgeIcon = document.getElementById('splash-badge-icon');
+            const badgeText = document.getElementById('splash-badge-text');
+            const statusText = document.getElementById('splash-status-text');
+            const indicatorIcon = document.getElementById('splash-icon-indicator');
+            const progressFill = document.getElementById('splash-progress-fill');
+            const actionBox = document.getElementById('splash-action-container');
+
+            if (badge) badge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200 animate-pulse";
+            if (badgeIcon) badgeIcon.className = "fa-solid fa-spinner animate-spin text-sky-600";
+            if (badgeText) badgeText.innerText = "Menghubungkan Server...";
+            if (statusText) statusText.innerHTML = 'Sedang mengambil data terbaru dari Database Google Sheet...';
+            if (indicatorIcon) {
+                indicatorIcon.className = "absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs shadow-lg";
+                indicatorIcon.innerHTML = `<i class="fa-solid fa-arrows-rotate animate-spin"></i>`;
+            }
+            if (progressFill) progressFill.className = "bg-brand-600 h-full w-2/3 animate-pulse transition-all duration-300";
+            if (actionBox) actionBox.classList.add('hidden');
+        }
+
+        function updateSplashStatus(isConnected, message) {
+            const badge = document.getElementById('splash-status-badge');
+            const badgeIcon = document.getElementById('splash-badge-icon');
+            const badgeText = document.getElementById('splash-badge-text');
+            const statusText = document.getElementById('splash-status-text');
+            const indicatorIcon = document.getElementById('splash-icon-indicator');
+            const progressFill = document.getElementById('splash-progress-fill');
+            const actionBox = document.getElementById('splash-action-container');
+
+            if (isConnected) {
+                if (badge) badge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
+                if (badgeIcon) badgeIcon.className = "fa-solid fa-circle-check text-emerald-600";
+                if (badgeText) badgeText.innerText = "Terhubung Online!";
+                if (statusText) statusText.innerHTML = `<b class="text-emerald-700">Koneksi Berhasil!</b> Data database siap digunakan.`;
+                if (indicatorIcon) {
+                    indicatorIcon.className = "absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs shadow-lg";
+                    indicatorIcon.innerHTML = `<i class="fa-solid fa-check"></i>`;
+                }
+                if (progressFill) progressFill.className = "bg-emerald-500 h-full w-full transition-all duration-500";
+                if (actionBox) actionBox.classList.add('hidden');
+
+                // Otomatis tutup modal setelah berhasil terhubung
+                setTimeout(() => {
+                    hideSplashModal();
+                }, 1300);
+            } else {
+                if (badge) badge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300";
+                if (badgeIcon) badgeIcon.className = "fa-solid fa-circle-xmark text-rose-600";
+                if (badgeText) badgeText.innerText = "Gagal Terhubung / Offline";
+                if (statusText) statusText.innerHTML = `<b class="text-rose-600">Terputus!</b> ${message}`;
+                if (indicatorIcon) {
+                    indicatorIcon.className = "absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs shadow-lg";
+                    indicatorIcon.innerHTML = `<i class="fa-solid fa-xmark"></i>`;
+                }
+                if (progressFill) progressFill.className = "bg-rose-500 h-full w-full transition-all duration-500";
+                if (actionBox) actionBox.classList.remove('hidden');
             }
         }
 
