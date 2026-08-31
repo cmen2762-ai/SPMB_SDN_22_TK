@@ -1,0 +1,2538 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPMB Online - SDN 22 Tanah Keras</title>
+    <!-- Favicon Aplikasi -->
+    <link rel="icon" type="image/png" href="https://iili.io/CyOTg3B.png">
+    <link rel="apple-touch-icon" href="https://iili.io/CyOTg3B.png">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- HTML2PDF Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            200: '#bae0fd',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#082f49',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .kop-border {
+            border-bottom: 3px double #1e293b;
+        }
+        /* Offscreen PDF Container */
+        .offscreen-print {
+            position: fixed !important;
+            left: -9999px !important;
+            top: 0 !important;
+            width: 190mm !important;
+            display: block !important;
+            z-index: -9999 !important;
+            background: white !important;
+        }
+        @media print {
+            body > * {
+                display: none !important;
+            }
+            #pdf-printable-container.active-print, 
+            #pdf-printable-container.active-print *,
+            #rekap-printable-container.active-print, 
+            #rekap-printable-container.active-print * {
+                visibility: visible !important;
+            }
+            #pdf-printable-container.active-print,
+            #rekap-printable-container.active-print {
+                display: block !important;
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col font-sans pb-16 md:pb-0">
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- HEADER / NAVIGATION PUBLIK -->
+    <header id="main-header" class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo & Identitas Sekolah -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('beranda')">
+                    <div class="w-12 h-12 rounded-xl bg-white p-1 border border-slate-200 flex items-center justify-center shrink-0 shadow-sm">
+                        <img src="https://iili.io/CpYvzKb.png" alt="Logo SDN 22" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/48x48/0369a1/ffffff?text=SDN22';">
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="header-tapel-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-brand-50 text-brand-700 border border-brand-200">TA 2026/2027</span>
+                            <span id="header-status-badge" class="text-xs text-emerald-600 font-semibold flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Pendaftaran Dibuka
+                            </span>
+                            <span id="sync-status-indicator" class="hidden sm:inline-flex items-center gap-1 text-[10px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+                                <i class="fa-solid fa-arrows-rotate animate-spin text-brand-500"></i> Sync Sheet
+                            </span>
+                        </div>
+                        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">SDN 22 TANAH KERAS</h1>
+                        <p class="text-xs text-slate-500">Sistem Penerimaan Murid Baru (SPMB) Online</p>
+                    </div>
+                </div>
+
+                <!-- Menu Navigasi Desktop -->
+                <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1.5 rounded-xl border border-slate-200 text-sm font-medium">
+                    <button id="nav-beranda" onclick="switchTab('beranda')" class="px-4 py-2 rounded-lg transition text-brand-700 bg-white shadow-sm font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-house"></i> Beranda
+                    </button>
+                    <button id="nav-daftar" onclick="switchTab('daftar')" class="px-4 py-2 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus"></i> Formulir Daftar
+                    </button>
+                    <button id="nav-status" onclick="switchTab('status')" class="px-4 py-2 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass"></i> Cek Status
+                    </button>
+                    <button id="nav-admin" onclick="openAdminAuth()" class="px-4 py-2 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved"></i> Panel Admin
+                    </button>
+                </nav>
+
+                <!-- Tombol Admin Quick Access Mobile -->
+                <div class="flex items-center gap-2 md:hidden">
+                    <button onclick="openAdminAuth()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold text-xs flex items-center gap-1.5 border border-slate-200">
+                        <i class="fa-solid fa-shield-halved text-brand-600"></i> Admin
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAVIGATION BAR BOTTOM (STYLE MOBILE WHATSAPP) -->
+    <div id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-40 px-3 py-1.5 flex justify-around items-center shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+        <button id="mob-nav-beranda" onclick="switchTab('beranda')" class="flex flex-col items-center justify-center py-1.5 px-4 rounded-xl transition-all text-brand-700 font-bold bg-brand-50">
+            <i class="fa-solid fa-house text-lg"></i>
+            <span class="text-[10px] mt-0.5">Beranda</span>
+        </button>
+        <button id="mob-nav-daftar" onclick="switchTab('daftar')" class="flex flex-col items-center justify-center py-1.5 px-4 rounded-xl transition-all text-slate-500 hover:text-slate-800">
+            <i class="fa-solid fa-file-pen text-lg"></i>
+            <span class="text-[10px] mt-0.5">Formulir</span>
+        </button>
+        <button id="mob-nav-status" onclick="switchTab('status')" class="flex flex-col items-center justify-center py-1.5 px-4 rounded-xl transition-all text-slate-500 hover:text-slate-800">
+            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+            <span class="text-[10px] mt-0.5">Cek Status</span>
+        </button>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main id="main-container" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full transition-all duration-300">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: BERANDA & INFORMASI SPMB -->
+        <!-- ========================================================= -->
+        <section id="tab-beranda" class="space-y-8 animate-fadeIn">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-900 via-brand-800 to-sky-700 text-white p-8 sm:p-12 shadow-xl">
+                <div class="absolute -right-16 -bottom-16 w-80 h-80 rounded-full bg-white/10 blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 max-w-2xl space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md p-1.5 border border-white/20 shrink-0">
+                            <img src="https://iili.io/CpYvzKb.png" alt="Logo SDN 22" class="w-full h-full object-contain drop-shadow">
+                        </div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold tracking-wide uppercase border border-white/20">
+                            <i class="fa-solid fa-bell text-amber-300"></i> Penerimaan Peserta Didik Baru
+                        </div>
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                        Wujudkan Masa Depan Gemilang Bersama <span class="text-sky-300">SDN 22 Tanah Keras</span>
+                    </h2>
+                    <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                        Sekolah Ramah Anak, Berprestasi, Berkarakter, dan Berwawasan Lingkungan. Pendaftaran peserta didik baru Tahun Ajaran 2026/2027 kini dapat dilakukan secara online dengan cepat, mudah, dan transparan.
+                    </p>
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <button onclick="switchTab('daftar')" class="px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold shadow-lg shadow-amber-400/30 transition flex items-center gap-2 transform active:scale-95">
+                            <i class="fa-solid fa-pen-to-square"></i> Daftar Sekarang
+                        </button>
+                        <button onclick="switchTab('status')" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur border border-white/30 text-white font-semibold transition flex items-center gap-2">
+                            <i class="fa-solid fa-file-invoice"></i> Cek Status & Cetak Bukti
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Bar & Kuota -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">Total Kuota Tersedia</p>
+                        <h4 id="stat-kuota" class="text-xl font-bold text-slate-800">56 Kursi</h4>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">Pendaftar Terverifikasi</p>
+                        <h4 id="stat-terverifikasi" class="text-xl font-bold text-emerald-600">0</h4>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">Menunggu Verifikasi</p>
+                        <h4 id="stat-pending" class="text-xl font-bold text-amber-600">0</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alur & Syarat Pendaftaran -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Kolom Alur Pendaftaran -->
+                <div class="lg:col-span-2 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-route text-brand-600"></i> Alur Pendaftaran Siswa Baru
+                        </h3>
+                        <p class="text-sm text-slate-500 mt-1">Ikuti 4 langkah mudah berikut untuk melakukan pendaftaran online:</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 relative">
+                            <span class="absolute top-3 right-3 text-xs font-bold text-brand-700 bg-brand-100 px-2 py-0.5 rounded-full">Langkah 1</span>
+                            <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-sm">
+                                <i class="fa-solid fa-file-pen"></i>
+                            </div>
+                            <h4 class="font-bold text-slate-800">Pengisian Formulir</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Isi data calon siswa dan orang tua/wali sesuai Akta Kelahiran dan Kartu Keluarga (KK). Unggah pas foto calon siswa.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 relative">
+                            <span class="absolute top-3 right-3 text-xs font-bold text-brand-700 bg-brand-100 px-2 py-0.5 rounded-full">Langkah 2</span>
+                            <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-sm">
+                                <i class="fa-solid fa-print"></i>
+                            </div>
+                            <h4 class="font-bold text-slate-800">Cetak Bukti Registrasi</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Simpan dan unduh Formulir Bukti Pendaftaran berformat PDF yang memuat Nomor Registrasi resmi SPMB.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 relative">
+                            <span class="absolute top-3 right-3 text-xs font-bold text-brand-700 bg-brand-100 px-2 py-0.5 rounded-full">Langkah 3</span>
+                            <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-sm">
+                                <i class="fa-solid fa-clipboard-check"></i>
+                            </div>
+                            <h4 class="font-bold text-slate-800">Verifikasi Berkas</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Panitia SPMB memeriksa keabsahan berkas secara online dan fisik saat penyerahan dokumen kelengkapan.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 relative">
+                            <span class="absolute top-3 right-3 text-xs font-bold text-brand-700 bg-brand-100 px-2 py-0.5 rounded-full">Langkah 4</span>
+                            <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-sm">
+                                <i class="fa-solid fa-bullhorn"></i>
+                            </div>
+                            <h4 class="font-bold text-slate-800">Pengumuman & Daftar Ulang</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Pantau status penerimaan melalui menu Cek Status dan lakukan daftar ulang sesuai jadwal yang ditentukan.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3">
+                        <i class="fa-solid fa-circle-exclamation text-amber-600 mt-1"></i>
+                        <div class="text-xs text-amber-800">
+                            <strong class="font-bold">Ketentuan Usia Prioritas:</strong> Calon peserta didik baru kelas 1 SD berusia 7 (tujuh) tahun atau paling rendah 6 (enam) tahun pada tanggal 1 Juli tahun berjalan.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Syarat & Kontak Bantuan -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-brand-600"></i> Persyaratan Dokumen
+                        </h3>
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-check text-emerald-600 mt-1"></i>
+                                <span>Fotokopi Akta Kelahiran (2 Lembar)</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-check text-emerald-600 mt-1"></i>
+                                <span>Fotokopi Kartu Keluarga (KK) terbaru</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-check text-emerald-600 mt-1"></i>
+                                <span>Fotokopi KTP kedua orang tua/wali</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-check text-emerald-600 mt-1"></i>
+                                <span>Ijazah / Surat Keterangan Lulus TK / PAUD (jika ada)</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-check text-emerald-600 mt-1"></i>
+                                <span>Pas foto 3x4 berwarna (3 Lembar)</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 rounded-3xl shadow-sm space-y-4">
+                        <h4 class="font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-headset text-amber-400"></i> Bantuan & Sekretariat
+                        </h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Butuh bantuan pengisian formulir atau kendala teknis? Hubungi tim panitia SPMB SDN 22 Tanah Keras.
+                        </p>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center gap-2 text-slate-300">
+                                <i class="fa-solid fa-location-dot w-4 text-center text-amber-400"></i>
+                                <span>Tanah Keras-Gurun Panjang Barat</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-slate-300">
+                                <i class="fa-brands fa-whatsapp w-4 text-center text-emerald-400"></i>
+                                <span>0821-7007-5994 (Fauzi, S.Hum)</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-slate-300">
+                                <i class="fa-regular fa-envelope w-4 text-center text-sky-400"></i>
+                                <span>UPTsdn22tanahkeras@gmail.com</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: FORMULIR PENDAFTARAN SISWA BARU -->
+        <!-- ========================================================= -->
+        <section id="tab-daftar" class="hidden space-y-6 animate-fadeIn">
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <!-- Header Form -->
+                <div class="bg-gradient-to-r from-brand-700 to-sky-600 text-white p-6 sm:p-8">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-semibold uppercase tracking-wider backdrop-blur-md">Formulir Resmi</span>
+                            <h2 class="text-2xl font-bold mt-2">Pendaftaran Calon Murid Baru</h2>
+                            <p class="text-slate-100 text-xs sm:text-sm mt-1">Lengkapi seluruh kolom biodata berikut dengan data yang valid dan benar.</p>
+                        </div>
+                        <div class="text-right hidden sm:block bg-white/10 p-3 rounded-2xl border border-white/20">
+                            <div class="text-xs text-sky-100">Tahun Ajaran</div>
+                            <div id="form-header-tapel" class="text-lg font-extrabold text-white">2026 / 2027</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Body -->
+                <form id="form-pendaftaran" onsubmit="handleRegistrationSubmit(event)" class="p-6 sm:p-8 space-y-8">
+                    
+                    <!-- SECTION 1: DATA CALON SISWA -->
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2 pb-2 border-b border-slate-200 text-slate-800 font-bold text-base">
+                            <div class="w-7 h-7 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <span>A. Data Pribadi Calon Siswa</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap Siswa <span class="text-red-500">*</span></label>
+                                <input type="text" id="reg-nama" required placeholder="Sesuai Akta Kelahiran" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">NIK Siswa (16 Digit) <span class="text-red-500">*</span></label>
+                                <input type="text" id="reg-nik" maxlength="16" pattern="\d{16}" required placeholder="16 digit angka NIK" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jenis Kelamin <span class="text-red-500">*</span></label>
+                                <select id="reg-jk" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition bg-white">
+                                    <option value="">-- Pilih Jenis Kelamin --</option>
+                                    <option value="Laki-laki">Laki-laki</option>
+                                    <option value="Perempuan">Perempuan</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tempat Lahir <span class="text-red-500">*</span></label>
+                                <input type="text" id="reg-tempat-lahir" required placeholder="Kota / Kabupaten lahir" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Lahir <span class="text-red-500">*</span></label>
+                                <input type="date" id="reg-tgl-lahir" onchange="calculateAgePreview()" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                                <p id="age-preview" class="text-[11px] text-slate-500 mt-1 italic"></p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Agama <span class="text-red-500">*</span></label>
+                                <select id="reg-agama" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition bg-white">
+                                    <option value="Islam">Islam</option>
+                                    <option value="Kristen">Kristen Protestan</option>
+                                    <option value="Katolik">Katolik</option>
+                                    <option value="Hindu">Hindu</option>
+                                    <option value="Buddha">Buddha</option>
+                                    <option value="Konghucu">Konghucu</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Asal Sekolah (TK/PAUD/RA)</label>
+                                <input type="text" id="reg-sekolah-asal" placeholder="Cth: TK Pertiwi / Tidak Ada" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor Kartu Keluarga (KK) <span class="text-red-500">*</span></label>
+                                <input type="text" id="reg-nokk" maxlength="16" pattern="\d{16}" required placeholder="16 digit nomor KK" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                            </div>
+                        </div>
+
+                        <!-- Foto Profil Siswa -->
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-300">
+                            <label class="block text-xs font-semibold text-slate-700 mb-2">
+                                Pas Foto Calon Siswa (Ukuran 3x4 / Bebas Rapi) <span class="text-amber-600 font-normal italic">(Kalau Ada)</span>
+                            </label>
+                            <div class="flex flex-col sm:flex-row items-center gap-4">
+                                <div id="foto-preview-box" class="w-24 h-28 rounded-xl bg-slate-200 border border-slate-300 overflow-hidden flex items-center justify-center shrink-0 text-slate-400">
+                                    <i class="fa-solid fa-image text-3xl"></i>
+                                </div>
+                                <div class="space-y-1 text-center sm:text-left">
+                                    <input type="file" id="reg-foto" accept="image/*" onchange="previewStudentPhoto(event)" class="text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer">
+                                    <p class="text-[11px] text-slate-500">Format: JPG, PNG. Maksimal 2MB. <span class="text-amber-700 font-medium">*Boleh dikosongkan jika belum ada pas foto.</span> Foto otomatis tersimpan di Google Drive folder <b>foto SPMB SDN 22</b>.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 3: ALAMAT & KONTAK -->
+                            <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                            <span>B. Alamat Tempat Tinggal & Kontak</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Lengkap (Jalan, RT/RW, Dusun/Kelurahan) <span class="text-red-500">*</span></label>
+                                <textarea id="reg-alamat" rows="2" required placeholder="Contoh: Jl. Utama No. 14, RT 02 / RW 01, Tanah Keras" class="w-full px-4 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">No. WhatsApp / HP Orang Tua <span class="text-red-500">*</span></label>
+                                <input type="tel" id="reg-nohp" required placeholder="08xxxxxxxxxx" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                                <p class="text-[11px] text-slate-500 mt-1">Untuk menerima info verifikasi dari panitia.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 3: DATA ORANG TUA / WALI -->
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2 pb-2 border-b border-slate-200 text-slate-800 font-bold text-base">
+                            <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <span>C. Data Orang Tua / Wali</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <!-- Data Ayah -->
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                                <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-solid fa-person text-brand-600"></i> Identitas Ayah Kandung
+                                </h4>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Ayah <span class="text-red-500">*</span></label>
+                                    <input type="text" id="reg-nama-ayah" required placeholder="Nama lengkap Ayah" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-brand-500 transition">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Pendidikan</label>
+                                        <select id="reg-pend-ayah" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                                            <option value="SD/Sederajat">SD/Sederajat</option>
+                                            <option value="SMP/Sederajat">SMP/Sederajat</option>
+                                            <option value="SMA/Sederajat" selected>SMA/Sederajat</option>
+                                            <option value="D3">D3</option>
+                                            <option value="S1/D4">S1/D4</option>
+                                            <option value="S2/S3">S2/S3</option>
+                                            <option value="Lainnya">Lainnya</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Pekerjaan</label>
+                                        <input type="text" id="reg-pekerjaan-ayah" placeholder="Cth: Petani, Wiraswasta" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Data Ibu -->
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                                <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-solid fa-person-dress text-pink-600"></i> Identitas Ibu Kandung
+                                </h4>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Ibu <span class="text-red-500">*</span></label>
+                                    <input type="text" id="reg-nama-ibu" required placeholder="Nama lengkap Ibu" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-brand-500 transition">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Pendidikan</label>
+                                        <select id="reg-pend-ibu" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                                            <option value="SD/Sederajat">SD/Sederajat</option>
+                                            <option value="SMP/Sederajat">SMP/Sederajat</option>
+                                            <option value="SMA/Sederajat" selected>SMA/Sederajat</option>
+                                            <option value="D3">D3</option>
+                                            <option value="S1/D4">S1/D4</option>
+                                            <option value="S2/S3">S2/S3</option>
+                                            <option value="Lainnya">Lainnya</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Pekerjaan</label>
+                                        <input type="text" id="reg-pekerjaan-ibu" placeholder="Cth: Ibu Rumah Tangga" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pernyataan & Tombol Submit -->
+                    <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-600">
+                            <input type="checkbox" required class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                            <span>Saya menyatakan dengan sesungguhnya bahwa data yang diisi di atas adalah benar dan dapat dipertanggungjawabkan.</span>
+                        </label>
+                        <button type="submit" id="btn-submit-form" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-lg shadow-brand-600/30 transition flex items-center justify-center gap-2 transform active:scale-95">
+                            <i class="fa-solid fa-paper-plane"></i> Kirim Pendaftaran
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: CEK STATUS & CETAK BUKTI PENDAFTARAN -->
+        <!-- ========================================================= -->
+        <section id="tab-status" class="hidden space-y-6 animate-fadeIn">
+            <div class="max-w-3xl mx-auto space-y-6">
+                <!-- Box Pencarian -->
+                <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm text-center space-y-4">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-50 p-2 border border-brand-100 flex items-center justify-center shadow-sm">
+                        <img src="https://iili.io/CpYvzKb.png" alt="Logo SDN 22" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/64x64/0369a1/ffffff?text=SDN22';">
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900">Cek Status & Unduh Bukti Daftar</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Masukkan 16 digit NIK Siswa atau Nomor Registrasi (contoh: SPMB-SDN22TK-202601)</p>
+                    </div>
+
+                    <form onsubmit="handleCheckStatus(event)" class="max-w-lg mx-auto flex flex-col sm:flex-row gap-2 pt-2">
+                        <input type="text" id="input-search-status" required placeholder="Ketik NIK atau ID Registrasi..." class="flex-grow px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 uppercase">
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold transition flex items-center justify-center gap-2 shadow-md">
+                            <i class="fa-solid fa-search"></i> Cari Data
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Box Hasil Pencarian -->
+                <div id="status-result-container" class="hidden animate-fadeIn"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: PANEL ADMIN / DASHBOARD OPERATOR SEKOLAH (STICKY SIDEBAR) -->
+        <!-- ========================================================= -->
+        <section id="tab-admin" class="hidden animate-fadeIn h-full">
+            <div class="flex flex-col lg:flex-row h-screen max-h-screen bg-slate-100 overflow-hidden">
+                
+                <!-- SIDEBAR NAVIGASI ADMIN (FIXED & TIDAK IKUT BERGESER) -->
+                <aside class="w-full lg:w-64 bg-slate-900 text-white flex flex-col justify-between shrink-0 p-5 border-r border-slate-800 lg:h-screen lg:sticky lg:top-0 z-20 overflow-y-auto">
+                    <div class="space-y-6">
+                        <!-- Brand Header Sidebar -->
+                        <div class="flex items-center gap-3 pb-4 border-b border-slate-800">
+                            <div class="w-10 h-10 rounded-xl bg-slate-800 p-1.5 border border-slate-700 flex items-center justify-center shrink-0 shadow-md">
+                                <img src="https://iili.io/CpYvzKb.png" alt="Logo Admin" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/40x40/0369a1/ffffff?text=SDN22';">
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-sm tracking-wide text-white">PANEL ADMIN</h3>
+                                <p class="text-[10px] text-slate-400">SDN 22 Tanah Keras</p>
+                            </div>
+                        </div>
+
+                        <!-- Menu Sub-Navigasi Sidebar -->
+                        <div class="space-y-1">
+                            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-3 mb-2">Menu Utama</p>
+                            
+                            <button id="admin-subnav-ringkasan" onclick="switchAdminSubtab('ringkasan')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-brand-600 text-white font-semibold text-xs transition shadow-sm">
+                                <i class="fa-solid fa-chart-pie w-4 text-center"></i> Ringkasan & Stats
+                            </button>
+                            
+                            <button id="admin-subnav-pendaftar" onclick="switchAdminSubtab('pendaftar')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 font-semibold text-xs transition">
+                                <i class="fa-solid fa-users w-4 text-center"></i> Kelola Pendaftar
+                            </button>
+
+                            <button id="admin-subnav-pengaturan" onclick="switchAdminSubtab('pengaturan')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 font-semibold text-xs transition">
+                                <i class="fa-solid fa-sliders w-4 text-center"></i> Pengaturan SPMB
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bottom User Badge & Logout -->
+                    <div class="pt-4 border-t border-slate-800 space-y-3 shrink-0">
+                        <div class="flex items-center gap-3 px-2">
+                            <div class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-brand-400 flex items-center justify-center text-xs font-bold">
+                                OP
+                            </div>
+                            <div class="text-[11px]">
+                                <p class="font-bold text-slate-200">Operator Sekolah</p>
+                                <span class="text-[10px] text-emerald-400 flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online
+                                </span>
+                            </div>
+                        </div>
+                        <button onclick="logoutAdmin()" class="w-full py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold border border-rose-500/20 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-right-from-bracket"></i> Keluar Admin
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- MAIN CONTENT AREA ADMIN (HANYA AREA INI YANG DAPAT DIGESER / SCROLL) -->
+                <div id="admin-main-scroll-area" class="flex-grow h-screen overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
+                    
+                    <!-- Top Action Bar -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sticky top-0 z-10">
+                        <div>
+                            <h2 id="admin-subtab-title" class="text-xl font-bold text-slate-900">Ringkasan & Dashboard</h2>
+                            <p class="text-xs text-slate-500">Kelola pendaftaran murid baru SDN 22 Tanah Keras</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="fetchDataFromGAS(true)" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-arrows-rotate"></i> Sync Sheet
+                            </button>
+                            <button onclick="exportToExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-file-excel"></i> Ekspor Excel
+                            </button>
+                            <button onclick="printAdminRekap()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-print"></i> Cetak Rekap
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- SUB-TAB 1: RINGKASAN & STATISTIK -->
+                    <div id="admin-view-ringkasan" class="space-y-6">
+                        <!-- Admin Stats Cards -->
+                        <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                                <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Pendaftar</p>
+                                <div class="flex items-center justify-between mt-1">
+                                    <h3 id="admin-stat-total" class="text-2xl font-extrabold text-slate-800">0</h3>
+                                    <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-sm"><i class="fa-solid fa-users"></i></span>
+                                </div>
+                            </div>
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                                <p class="text-[11px] font-semibold text-emerald-600 uppercase">Diterima</p>
+                                <div class="flex items-center justify-between mt-1">
+                                    <h3 id="admin-stat-accepted" class="text-2xl font-extrabold text-emerald-600">0</h3>
+                                    <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-circle-check"></i></span>
+                                </div>
+                            </div>
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                                <p class="text-[11px] font-semibold text-amber-600 uppercase">Verifikasi</p>
+                                <div class="flex items-center justify-between mt-1">
+                                    <h3 id="admin-stat-pending" class="text-2xl font-extrabold text-amber-600">0</h3>
+                                    <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm"><i class="fa-solid fa-clock"></i></span>
+                                </div>
+                            </div>
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                                <p class="text-[11px] font-semibold text-blue-600 uppercase">Laki-laki</p>
+                                <div class="flex items-center justify-between mt-1">
+                                    <h3 id="admin-stat-male" class="text-2xl font-extrabold text-blue-600">0</h3>
+                                    <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm"><i class="fa-solid fa-mars"></i></span>
+                                </div>
+                            </div>
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
+                                <p class="text-[11px] font-semibold text-pink-600 uppercase">Perempuan</p>
+                                <div class="flex items-center justify-between mt-1">
+                                    <h3 id="admin-stat-female" class="text-2xl font-extrabold text-pink-600">0</h3>
+                                    <span class="w-8 h-8 rounded-lg bg-pink-50 text-pink-600 flex items-center justify-center text-sm"><i class="fa-solid fa-venus"></i></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ringkasan Cepat Pendaftar Terbaru -->
+                        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-4">
+                            <div class="flex justify-between items-center">
+                                <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-clock-rotate-left text-brand-600"></i> Pendaftaran Terbaru
+                                </h3>
+                                <button onclick="switchAdminSubtab('pendaftar')" class="text-xs text-brand-600 hover:underline font-semibold">Lihat Semua Data →</button>
+                            </div>
+                            <div class="overflow-x-auto rounded-xl border border-slate-100">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-50 text-slate-600 font-bold uppercase text-[10px]">
+                                        <tr>
+                                            <th class="p-3">ID Reg</th>
+                                            <th class="p-3">Nama Siswa</th>
+                                            <th class="p-3">NIK</th>
+                                            <th class="p-3">Status</th>
+                                            <th class="p-3 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-quick-table-body" class="divide-y divide-slate-100">
+                                        <!-- Injected via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-TAB 2: KELOLA PENDAFTAR (FULL TABLE) -->
+                    <div id="admin-view-pendaftar" class="hidden space-y-4">
+                        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden space-y-4 p-6">
+                            <!-- Filter & Search Controls -->
+                            <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3">
+                                <div class="relative flex-grow max-w-md">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                    <input type="text" id="admin-search-table" onkeyup="renderAdminTable()" placeholder="Cari nama, NIK, no HP, atau ID registrasi..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500">
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <select id="admin-filter-status" onchange="renderAdminTable()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 font-medium">
+                                        <option value="">Semua Status</option>
+                                        <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+                                        <option value="Diterima">Diterima</option>
+                                        <option value="Cadangan">Cadangan</option>
+                                        <option value="Ditolak">Ditolak</option>
+                                    </select>
+
+                                    <select id="admin-filter-jk" onchange="renderAdminTable()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 font-medium">
+                                        <option value="">Semua Gender</option>
+                                        <option value="Laki-laki">Laki-laki</option>
+                                        <option value="Perempuan">Perempuan</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Table Container -->
+                            <div class="overflow-x-auto rounded-2xl border border-slate-100">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-50 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-slate-200">
+                                        <tr>
+                                            <th class="p-3.5 text-center">No</th>
+                                            <th class="p-3.5">ID Reg & Foto</th>
+                                            <th class="p-3.5">Nama & NIK</th>
+                                            <th class="p-3.5">TTL & Usia</th>
+                                            <th class="p-3.5">Nama Orang Tua</th>
+                                            <th class="p-3.5">Kontak / WA</th>
+                                            <th class="p-3.5 text-center">Status</th>
+                                            <th class="p-3.5 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-table-body" class="divide-y divide-slate-100 font-medium">
+                                        <!-- Populated via JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Empty State Tabel -->
+                            <div id="admin-empty-table" class="hidden text-center py-12 text-slate-400">
+                                <i class="fa-regular fa-folder-open text-4xl mb-2"></i>
+                                <p class="text-xs">Tidak ditemukan data pendaftar yang sesuai.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-TAB 3: PENGATURAN SPMB & INTEGRASI GOOGLE SHEET -->
+                    <div id="admin-view-pengaturan" class="hidden space-y-6">
+                        <!-- Card Integrasi Google Sheet -->
+                        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-4">
+                            <div class="border-b border-slate-100 pb-3 flex justify-between items-center">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                        <i class="fa-solid fa-table text-emerald-600"></i> Integrasi Google Sheets & Drive API
+                                    </h3>
+                                    <p class="text-xs text-slate-500">Hubungkan aplikasi ini dengan Google Sheets untuk sinkronisasi otomatis dari perangkat manapun.</p>
+                                </div>
+                                <span id="gas-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                                    Belum Terhubung
+                                </span>
+                            </div>
+
+                            <div class="space-y-3 text-xs">
+                                <div>
+                                    <label class="block font-semibold text-slate-700 mb-1">URL Google Apps Script Web App</label>
+                                    <div class="flex gap-2">
+                                        <input type="url" id="setting-gas-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-grow px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs">
+                                        <button type="button" onclick="saveAndTestGASUrl()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shrink-0 transition flex items-center gap-1.5">
+                                            <i class="fa-solid fa-link"></i> Tes & Simpan
+                                        </button>
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-slate-500 italic">
+                                    * URL Web App Google Apps Script telah terhubung secara otomatis ke Google Spreadsheet SDN 22 Tanah Keras.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Card Pengaturan Kuota & Panitia -->
+                        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-6">
+                            <div class="border-b border-slate-100 pb-3">
+                                <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                    <i class="fa-solid fa-sliders text-brand-600"></i> Pengaturan Sistem & Kuota SPMB
+                                </h3>
+                                <p class="text-xs text-slate-500">Konfigurasi batas kuota pendaftaran, nama panitia penanggung jawab, dan tahun ajaran aktif sekolah.</p>
+                            </div>
+
+                            <form onsubmit="handleSaveSettings(event)" class="space-y-4 max-w-xl text-xs">
+                                <div>
+                                    <label class="block font-semibold text-slate-700 mb-1">Tahun Ajaran Aktif</label>
+                                    <input type="text" id="setting-tapel" value="2026/2027" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 mb-1">Kuota Total Penerimaan Siswa</label>
+                                    <input type="number" id="setting-kuota" value="56" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 mb-1">Nama Panitia / Penanggung Jawab SPMB <span class="text-red-500">*</span></label>
+                                    <input type="text" id="setting-nama-panitia" value="Nurhayati, S.Pd." required placeholder="Contoh: Nurhayati, S.Pd." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 mb-1">NIP Panitia SPMB (Opsional)</label>
+                                    <input type="text" id="setting-nip-panitia" value="19850312 201001 2 021" placeholder="Contoh: 19850312 201001 2 021" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 mb-1">Status Pendaftaran Online</label>
+                                    <select id="setting-status-spmb" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                                        <option value="buka">Pendaftaran Dibuka (Aktif)</option>
+                                        <option value="tutup">Pendaftaran Ditutup (Non-aktif)</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold transition shadow-md">
+                                    Simpan Pengaturan
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER PUBLIK -->
+    <footer id="main-footer" class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <p class="font-semibold text-slate-700">&copy; 2026 SDN 22 Tanah Keras. Hak Cipta Dilindungi.</p>
+            <p>"Motto : Melayani Dengan Hati, Pendidikan Berkualitas Prestasi Pasti"</p>
+        </div>
+    </footer>
+
+
+    <!-- ========================================================= -->
+    <!-- MODAL POPUP: AUTH LOGIN ADMIN -->
+    <!-- ========================================================= -->
+    <div id="modal-admin-auth" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 space-y-5">
+            <div class="text-center space-y-1">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-50 p-2 border border-brand-100 flex items-center justify-center shadow-sm">
+                    <img src="https://iili.io/CpYvzKb.png" alt="Logo Admin" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/56x56/0369a1/ffffff?text=SDN+22';">
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mt-2">Autentikasi Admin</h3>
+                <p class="text-xs text-slate-500">Masukkan username & kata sandi operator SDN 22 Tanah Keras</p>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+                    <input type="text" id="admin-user" required placeholder="Masukkan username admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi</label>
+                    <div class="relative">
+                        <input type="password" id="admin-pass" required placeholder="Masukkan kata sandi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs pr-9">
+                        <button type="button" onclick="togglePassVisibility('admin-pass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeAdminAuth()" class="w-1/2 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-md transition">
+                        Masuk
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ========================================================= -->
+    <!-- MODAL POPUP: DETAIL SISWA & UBAH STATUS (ADMIN) -->
+    <!-- ========================================================= -->
+    <div id="modal-detail-siswa" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 my-8 space-y-5">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-address-card"></i>
+                    </span>
+                    <h3 class="font-bold text-slate-900 text-base">Rincian Data Pendaftar</h3>
+                </div>
+                <button onclick="closeModalDetail()" class="text-slate-400 hover:text-slate-600 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="modal-detail-content" class="space-y-4">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ========================================================= -->
+    <!-- MODAL POPUP: EDIT DATA SISWA (ADMIN) -->
+    <!-- ========================================================= -->
+    <div id="modal-edit-siswa" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 my-8 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-brand-600"></i> Edit Data Siswa
+                </h3>
+                <button onclick="closeModalEdit()" class="text-slate-400 hover:text-slate-600 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="form-edit-siswa" onsubmit="handleSaveEdit(event)" class="space-y-4 text-xs">
+                <input type="hidden" id="edit-id">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+                        <input type="text" id="edit-nama" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">NIK</label>
+                        <input type="text" id="edit-nik" maxlength="16" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Jenis Kelamin</label>
+                        <select id="edit-jk" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                            <option value="Laki-laki">Laki-laki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Asal Sekolah TK</label>
+                        <input type="text" id="edit-sekolah" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Nama Ayah</label>
+                        <input type="text" id="edit-ayah" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Nama Ibu</label>
+                        <input type="text" id="edit-ibu" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Nomor WhatsApp / HP</label>
+                        <input type="text" id="edit-nohp" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Status Pendaftaran</label>
+                        <select id="edit-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-brand-700">
+                            <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+                            <option value="Diterima">Diterima</option>
+                            <option value="Cadangan">Cadangan</option>
+                            <option value="Ditolak">Ditolak</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Alamat Lengkap</label>
+                    <textarea id="edit-alamat" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModalEdit()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-md">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ========================================================= -->
+    <!-- PRINT / PDF TEMPLATE CONTAINER (Exact A4 1-Page Layout) -->
+    <!-- ========================================================= -->
+    <div id="pdf-printable-container" class="hidden">
+        <div id="pdf-content" class="bg-white p-3 text-slate-900 mx-auto relative overflow-hidden" style="width: 190mm; box-sizing: border-box; font-family: Cambria, 'Hoefler Text', Georgia, serif; font-size: 8.5pt; line-height: 1.25;">
+            
+            <!-- Watermark Logo Transparan Visible Over Tables -->
+            <div style="position: absolute; top: 48%; left: 50%; transform: translate(-50%, -50%); opacity: 0.13; pointer-events: none; z-index: 20; width: 300px; height: 300px;">
+                <img src="https://iili.io/CpYvzKb.png" alt="Watermark Logo" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+
+            <div class="relative z-10">
+                <!-- Kop Surat Resmi -->
+                <div class="text-center pb-1 mb-1.5 kop-border flex items-center justify-between">
+                    <div class="w-14 h-14 shrink-0 flex items-center justify-center">
+                        <img src="https://iili.io/3QUsMEx.png" alt="Logo Kiri" style="width: 48px; height: 48px; object-fit: contain;" onerror="this.onerror=null; this.src='https://placehold.co/48x48/0369a1/ffffff?text=LOGO';">
+                    </div>
+                    <div class="flex-grow text-center px-1">
+                        <h4 class="text-[9.5px] uppercase tracking-wider font-bold text-slate-700 leading-tight">PEMERINTAH KABUPATEN PESISIR SELATAN</h4>
+                        <h3 class="text-[11px] uppercase tracking-wider font-bold text-slate-800 leading-tight">DINAS PENDIDIKAN</h3>
+                        <h2 class="text-[13px] font-black text-slate-950 uppercase tracking-tight my-0.5">SD NEGERI 22 TANAH KERAS</h2>
+                        <h4 class="text-[10px] uppercase tracking-wider font-bold text-slate-800 leading-tight">KECAMATAN BAYANG</h4>
+                        <p class="text-[8.5px] text-slate-600 leading-tight mt-0.5">Alamat: Tanah Keras-Gurun Panjang Barat, Kode Pos : 25652</p>
+                        <p class="text-[8.5px] text-slate-600 leading-tight">Email: UPTsdn22tanahkeras@gmail.com | Website: www.sdn22tk.my.id</p>
+                    </div>
+                    <div class="w-14 h-14 shrink-0 flex items-center justify-center">
+                        <img src="https://iili.io/3LIjucb.png" alt="Logo Kanan" style="width: 48px; height: 48px; object-fit: contain;" onerror="this.onerror=null; this.src='https://placehold.co/48x48/0369a1/ffffff?text=SDN+22';">
+                    </div>
+                </div>
+
+                <!-- Judul Formulir -->
+                <div class="text-center my-1.5">
+                    <h3 class="text-[11.5px] font-extrabold uppercase tracking-wider text-slate-900">TANDA BUKTI PENDAFTARAN SPMB ONLINE</h3>
+                    <p class="text-[9.5px] font-semibold text-slate-600">Tahun Ajaran <span id="pdf-tapel-header">2026 / 2027</span></p>
+                </div>
+
+                <!-- Info No Registrasi & Tanggal -->
+                <div class="flex justify-between items-center bg-slate-50/80 px-2.5 py-1 rounded border border-slate-300 text-[8.5pt] mb-1.5">
+                    <div>
+                        <span class="text-slate-600">No. Registrasi: </span>
+                        <strong id="pdf-no-reg" class="font-black text-brand-800 font-mono text-[9.5pt]">SPMB-SDN22TK-202601</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-600">Tgl Pendaftaran: </span>
+                        <strong id="pdf-tgl-daftar" class="font-bold">28 Agustus 2026</strong>
+                    </div>
+                </div>
+
+                <!-- Header Seksi Data Siswa -->
+                <div class="font-bold bg-slate-200/90 text-slate-900 px-2 py-1 text-[8.5pt] rounded-t border border-slate-300 border-b-0 uppercase tracking-wide">
+                    A. Data Calon Peserta Didik
+                </div>
+
+                <!-- Body Biodata & Foto -->
+                <div class="flex gap-2.5 mb-1.5 border border-slate-300 p-2 rounded-b bg-transparent">
+                    <div class="flex-grow">
+                        <table class="w-full text-[8.5pt]" style="border-collapse: collapse;">
+                            <tbody>
+                                <tr class="border-b border-slate-200/60">
+                                    <td class="py-0.5 font-bold w-36 text-slate-700">Nama Lengkap Siswa</td>
+                                    <td class="py-0.5 w-2">:</td>
+                                    <td id="pdf-nama" class="py-0.5 font-bold text-slate-900 uppercase">-</td>
+                                </tr>
+                                <tr class="border-b border-slate-200/60">
+                                    <td class="py-0.5 font-bold text-slate-700">NIK Siswa</td>
+                                    <td class="py-0.5">:</td>
+                                    <td id="pdf-nik" class="py-0.5 font-mono">-</td>
+                                </tr>
+                                <tr class="border-b border-slate-200/60">
+                                    <td class="py-0.5 font-bold text-slate-700">Jenis Kelamin</td>
+                                    <td class="py-0.5">:</td>
+                                    <td id="pdf-jk" class="py-0.5">-</td>
+                                </tr>
+                                <tr class="border-b border-slate-200/60">
+                                    <td class="py-0.5 font-bold text-slate-700">Tempat, Tanggal Lahir</td>
+                                    <td class="py-0.5">:</td>
+                                    <td id="pdf-ttl" class="py-0.5">-</td>
+                                </tr>
+                                <tr class="border-b border-slate-200/60">
+                                    <td class="py-0.5 font-bold text-slate-700">Agama</td>
+                                    <td class="py-0.5">:</td>
+                                    <td id="pdf-agama" class="py-0.5">-</td>
+                                </tr>
+                                <tr class="border-b border-slate-200/60">
+                                    <td class="py-0.5 font-bold text-slate-700">Sekolah Asal (TK/PAUD)</td>
+                                    <td class="py-0.5">:</td>
+                                    <td id="pdf-sekolah" class="py-0.5">-</td>
+                                </tr>
+                                <tr class="border-b border-slate-200/60">
+                                    <td class="py-0.5 font-bold text-slate-700">No. Kartu Keluarga (KK)</td>
+                                    <td class="py-0.5">:</td>
+                                    <td id="pdf-nokk" class="py-0.5 font-mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-0.5 font-bold text-slate-700 align-top">Alamat Domisili</td>
+                                    <td class="py-0.5 align-top">:</td>
+                                    <td id="pdf-alamat" class="py-0.5 leading-tight">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="w-20 shrink-0 text-center space-y-0.5 self-start pt-0.5">
+                        <div id="pdf-foto-container" style="width: 64px; height: 82px;" class="border border-slate-400 rounded bg-slate-100/80 flex items-center justify-center overflow-hidden mx-auto">
+                            <span class="text-[8pt] text-slate-400 font-semibold">Foto 3x4</span>
+                        </div>
+                        <div class="text-[8pt] text-slate-500 italic">Pas Foto</div>
+                    </div>
+                </div>
+
+                <!-- Header Seksi Data Orang Tua -->
+                <div class="font-bold bg-slate-200/90 text-slate-900 px-2 py-1 text-[8.5pt] rounded-t border border-slate-300 border-b-0 uppercase tracking-wide">
+                    B. Data Orang Tua / Wali & Kontak
+                </div>
+                <div class="mb-1.5 border border-slate-300 p-2 rounded-b bg-transparent">
+                    <table class="w-full text-[8.5pt]" style="border-collapse: collapse;">
+                        <tbody>
+                            <tr class="border-b border-slate-200/60">
+                                <td class="py-0.5 font-bold w-36 text-slate-700">Nama Ayah Kandung</td>
+                                <td class="py-0.5 w-2">:</td>
+                                <td id="pdf-nama-ayah" class="py-0.5 font-semibold text-slate-900">-</td>
+                            </tr>
+                            <tr class="border-b border-slate-200/60">
+                                <td class="py-0.5 font-bold text-slate-700">Pendidikan Ayah</td>
+                                <td class="py-0.5">:</td>
+                                <td id="pdf-pendidikan-ayah" class="py-0.5 text-slate-900">-</td>
+                            </tr>
+                            <tr class="border-b border-slate-200/60">
+                                <td class="py-0.5 font-bold text-slate-700">Pekerjaan Ayah</td>
+                                <td class="py-0.5">:</td>
+                                <td id="pdf-pekerjaan-ayah" class="py-0.5 text-slate-900">-</td>
+                            </tr>
+                            <tr class="border-b border-slate-200/60">
+                                <td class="py-0.5 font-bold text-slate-700">Nama Ibu Kandung</td>
+                                <td class="py-0.5">:</td>
+                                <td id="pdf-nama-ibu" class="py-0.5 font-semibold text-slate-900">-</td>
+                            </tr>
+                            <tr class="border-b border-slate-200/60">
+                                <td class="py-0.5 font-bold text-slate-700">Pendidikan Ibu</td>
+                                <td class="py-0.5">:</td>
+                                <td id="pdf-pendidikan-ibu" class="py-0.5 text-slate-900">-</td>
+                            </tr>
+                            <tr class="border-b border-slate-200/60">
+                                <td class="py-0.5 font-bold text-slate-700">Pekerjaan Ibu</td>
+                                <td class="py-0.5">:</td>
+                                <td id="pdf-pekerjaan-ibu" class="py-0.5 text-slate-900">-</td>
+                            </tr>
+                            <tr>
+                                <td class="py-0.5 font-bold text-slate-700">No. HP / WhatsApp Active</td>
+                                <td class="py-0.5">:</td>
+                                <td id="pdf-nohp" class="py-0.5 font-mono font-bold text-slate-900">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- BOX CATATAN PENTING & PETUNJUK VERIFIKASI -->
+                <div class="bg-amber-50/70 p-2 rounded border border-amber-300 text-[8pt] text-slate-800 space-y-0.5 mb-2">
+                    <div class="font-bold text-amber-900 flex items-center gap-1 border-b border-amber-200 pb-0.5">
+                        <i class="fa-solid fa-clipboard-check text-amber-600"></i> CATATAN & PETUNJUK VERIFIKASI BERKAS:
+                    </div>
+                    <ol class="list-decimal pl-4 space-y-0.5 text-slate-700 leading-tight">
+                        <li>Cetak dan simpan tanda bukti pendaftaran online ini sebagai bukti registrasi yang sah.</li>
+                        <li>Bawa lembar formulir ini beserta berkas kelengkapan saat jadwal verifikasi fisik ke SDN 22 Tanah Keras.</li>
+                        <li>Berkas mencakup: Fotokopi Akta Kelahiran (2 lembar), Fotokopi KK (2 lembar), Fotokopi KTP Ortu, Pas Foto 3x4 (2 lembar).</li>
+                        <li>Pantau status seleksi secara berkala melalui menu <strong>Cek Status</strong> pada portal SPMB online.</li>
+                    </ol>
+                </div>
+
+                <!-- Tanda Tangan -->
+                <div class="grid grid-cols-2 text-center text-[8.5pt] pt-2">
+                    <div class="flex flex-col justify-between" style="min-height: 90px;">
+                        <div>
+                            <p class="text-slate-600">Orang Tua / Wali Calon Siswa,</p>
+                        </div>
+                        <div class="pt-12">
+                            <p class="font-bold text-slate-900" id="pdf-ttd-wali">( ........................................ )</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col justify-between" style="min-height: 90px;">
+                        <div>
+                            <p class="text-slate-600">Tanah Keras, <span id="pdf-tgl-ttd">28 Agustus 2026</span></p>
+                            <p class="text-slate-600 font-semibold">Panitia SPMB SDN 22 Tanah Keras,</p>
+                        </div>
+                        <div class="pt-10">
+                            <p class="font-bold text-slate-900" id="pdf-nama-panitia">Nurhayati, S.Pd.</p>
+                            <p class="text-[8.5pt] text-slate-600" id="pdf-nip-panitia">NIP. 19850312 201001 2 021</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Catatan Kaki / Footer Dokumen -->
+                <div class="mt-3 pt-1 border-t border-slate-400 text-[7.5pt] text-slate-500 italic text-center space-y-0.5">
+                    <p>Dokumen ini di cetak pada aplikasi SPMB Online SDN 22 Tanah Keras</p>
+                    <p>"Motto : Melayani Dengan Hati, Pendidikan Berkualitas Prestasi Pasti"</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PRINT TEMPLATE: REKAP TABEL PENDAFTAR ADMIN -->
+    <!-- ========================================================= -->
+    <div id="rekap-printable-container" class="hidden">
+        <div id="rekap-print-content" class="bg-white p-2 text-slate-900 font-sans mx-auto" style="width: 190mm; box-sizing: border-box; font-size: 8.5pt; line-height: 1.25;">
+            
+            <!-- Kop Surat Resmi -->
+            <div class="text-center pb-1.5 mb-2 kop-border flex items-center justify-between">
+                <div class="w-12 h-12 shrink-0 flex items-center justify-center">
+                    <img src="https://iili.io/3QUsMEx.png" alt="Logo Kiri" class="w-12 h-12 object-contain" onerror="this.onerror=null; this.src='https://placehold.co/48x48/0369a1/ffffff?text=LOGO';">
+                </div>
+                <div class="flex-grow text-center px-2">
+                    <h4 class="text-[9.5px] uppercase tracking-wider font-bold text-slate-700 leading-tight">PEMERINTAH KABUPATEN PESISIR SELATAN</h4>
+                    <h3 class="text-[10.5px] uppercase tracking-wider font-bold text-slate-800 leading-tight">DINAS PENDIDIKAN</h3>
+                    <h2 class="text-sm font-black text-slate-950 uppercase tracking-tight my-0.5">SD NEGERI 22 TANAH KERAS</h2>
+                    <h4 class="text-[9.5px] uppercase tracking-wider font-bold text-slate-800 leading-tight">KECAMATAN BAYANG</h4>
+                    <p class="text-[8px] text-slate-600 leading-tight mt-0.5">Alamat: Tanah Keras-Gurun Panjang Barat, Kode Pos : 25652</p>
+                    <p class="text-[8px] text-slate-600 leading-tight">Email: UPTsdn22tanahkeras@gmail.com | Website: www.sdn22tk.my.id</p>
+                </div>
+                <div class="w-12 h-12 shrink-0 flex items-center justify-center">
+                    <img src="https://iili.io/3LIjucb.png" alt="Logo Kanan" class="w-12 h-12 object-contain" onerror="this.onerror=null; this.src='https://placehold.co/48x48/0369a1/ffffff?text=SDN+22';">
+                </div>
+            </div>
+
+            <!-- Judul Laporan -->
+            <div class="text-center my-2">
+                <h3 class="text-xs font-extrabold uppercase underline tracking-wider text-slate-900">LAPORAN REKAPITULASI PENDAFTARAN SPMB ONLINE</h3>
+                <p class="text-[9px] font-semibold text-slate-600">Tahun Ajaran <span id="rekap-print-tapel">2026 / 2027</span> | Tanggal Cetak: <span id="rekap-print-date">28 Agustus 2026</span></p>
+            </div>
+
+            <!-- Ringkasan Statistik -->
+            <div class="flex justify-between items-center bg-slate-100 px-3 py-1.5 rounded border border-slate-300 text-[8pt] mb-2 font-medium">
+                <div>Total: <strong id="rekap-print-stat-total" class="text-slate-900">0</strong> Siswa</div>
+                <div>Diterima: <strong id="rekap-print-stat-accepted" class="text-emerald-700">0</strong></div>
+                <div>Verifikasi: <strong id="rekap-print-stat-pending" class="text-amber-700">0</strong></div>
+                <div>Laki-laki: <strong id="rekap-print-stat-male" class="text-blue-700">0</strong></div>
+                <div>Perempuan: <strong id="rekap-print-stat-female" class="text-pink-700">0</strong></div>
+            </div>
+
+            <!-- Tabel Data Rekap pendaftar -->
+            <table class="w-full text-[8pt] border-collapse border border-slate-400 mb-4">
+                <thead class="bg-slate-200 text-slate-900 font-bold uppercase text-[7.5pt]">
+                    <tr>
+                        <th class="border border-slate-400 p-1.5 text-center w-6">No</th>
+                        <th class="border border-slate-400 p-1.5 text-left">ID Reg</th>
+                        <th class="border border-slate-400 p-1.5 text-left">Nama Siswa</th>
+                        <th class="border border-slate-400 p-1.5 text-left">NIK</th>
+                        <th class="border border-slate-400 p-1.5 text-center">L/P</th>
+                        <th class="border border-slate-400 p-1.5 text-left">Sekolah Asal (TK)</th>
+                        <th class="border border-slate-400 p-1.5 text-left">Orang Tua (Ayah / Ibu)</th>
+                        <th class="border border-slate-400 p-1.5 text-left">No. HP / WA</th>
+                        <th class="border border-slate-400 p-1.5 text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="rekap-print-table-body" class="divide-y divide-slate-300">
+                    <!-- Populated via JS -->
+                </tbody>
+            </table>
+
+            <!-- Tanda Tangan Panitia -->
+            <div class="flex justify-end text-center text-[8.5pt] pt-2">
+                <div class="w-64 space-y-1">
+                    <p class="text-slate-600">Tanah Keras, <span id="rekap-print-ttd-date">28 Agustus 2026</span></p>
+                    <p class="text-slate-600 font-semibold">Panitia SPMB SDN 22 Tanah Keras,</p>
+                    <div class="h-10 flex items-center justify-center">
+                        <span class="text-[8px] text-slate-400 italic">[Cap / TTD Panitia]</span>
+                    </div>
+                    <p class="font-bold underline text-slate-900" id="rekap-print-nama-panitia">Nurhayati, S.Pd.</p>
+                    <p class="text-[8px] text-slate-500" id="rekap-print-nip-panitia">NIP. 19850312 201001 2 021</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- JAVASCRIPT LOGIC ENGINE WITH GOOGLE SHEET API INTEGRATION -->
+    <script>
+        // CONFIG & STATE GOOGLE SHEET API (TERCONNECTED KE WEB APP URL ANDA)
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwDS-YRVPiL3uI7gR2CoRjOBlHZB2K-j3DDJBD5QRx80_XaKfU9Ozw1q_V3BJKLRIL4/exec';
+        let gasWebAppUrl = DEFAULT_GAS_URL;
+        // Simpan URL baru ini langsung ke localStorage agar tersinkronisasi
+        localStorage.setItem('SPMB_GAS_URL', DEFAULT_GAS_URL);
+        
+        let studentsData = [];
+
+        let tempBase64Photo = '';
+        let isAdminLoggedIn = false;
+        let isRegistrationOpen = true;
+        let namaPanitiaSpmb = 'Nurhayati, S.Pd.';
+        let nipPanitiaSpmb = '19850312 201001 2 021';
+        let kuotaTotalSpmb = 56;
+        let tahunAjaranAktif = '2026/2027';
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const gasInput = document.getElementById('setting-gas-url');
+            if (gasInput) gasInput.value = gasWebAppUrl;
+            
+            updatePublicStats();
+            
+            // Otomatis tarik data saat halaman dibuka
+            if (gasWebAppUrl) {
+                fetchDataFromGAS(false);
+            }
+        });
+
+        /* ========================================================= */
+        /* INTEGRASI GOOGLE APPS SCRIPT API ENGINE                  */
+        /* ========================================================= */
+        async function fetchDataFromGAS(showToastMsg = true) {
+            if (!gasWebAppUrl) {
+                if (showToastMsg) showToast('URL Google Script belum diatur di Pengaturan Admin!', 'warning');
+                return;
+            }
+
+            const syncIndicator = document.getElementById('sync-status-indicator');
+            if (syncIndicator) syncIndicator.classList.remove('hidden');
+
+            try {
+                if (showToastMsg) showToast('Mengambil data dari Google Sheet...', 'info');
+                const response = await fetch(`${gasWebAppUrl}?action=getAllData`);
+                const result = await response.json();
+
+                if (result.success) {
+                    if (result.students && Array.isArray(result.students)) {
+                        studentsData = result.students;
+                    }
+                    if (result.settings) {
+                        tahunAjaranAktif = result.settings.tapel || '2026/2027';
+                        kuotaTotalSpmb = result.settings.kuota || 56;
+                        namaPanitiaSpmb = result.settings.namaPanitia || 'Nurhayati, S.Pd.';
+                        nipPanitiaSpmb = result.settings.nipPanitia || '19850312 201001 2 021';
+                        isRegistrationOpen = (result.settings.statusSpmb === 'buka');
+
+                        // Update Form Inputs in Setting Tab
+                        if (document.getElementById('setting-tapel')) document.getElementById('setting-tapel').value = tahunAjaranAktif;
+                        if (document.getElementById('setting-kuota')) document.getElementById('setting-kuota').value = kuotaTotalSpmb;
+                        if (document.getElementById('setting-nama-panitia')) document.getElementById('setting-nama-panitia').value = namaPanitiaSpmb;
+                        if (document.getElementById('setting-nip-panitia')) document.getElementById('setting-nip-panitia').value = nipPanitiaSpmb;
+                        if (document.getElementById('setting-status-spmb')) document.getElementById('setting-status-spmb').value = isRegistrationOpen ? 'buka' : 'tutup';
+                    }
+
+                    updatePublicStats();
+                    renderAdminDashboard();
+                    updateGASStatusBadge(true);
+                    if (showToastMsg) showToast('Data berhasil tersinkron dengan Google Sheet!', 'success');
+                } else {
+                    showToast('Gagal memuat data Google Sheet: ' + result.error, 'error');
+                }
+            } catch (err) {
+                console.error('GAS Fetch Error:', err);
+                if (showToastMsg) showToast('Gagal terhubung ke Google Script URL. Periksa koneksi atau URL!', 'error');
+                updateGASStatusBadge(false);
+            } finally {
+                if (syncIndicator) syncIndicator.classList.add('hidden');
+                hideSplashModal();
+            }
+        }
+
+        function hideSplashModal() {
+            const splash = document.getElementById('modal-splash-welcome');
+            if (splash && !splash.classList.contains('hidden')) {
+                splash.classList.add('opacity-0', 'transition-opacity', 'duration-500');
+                setTimeout(() => {
+                    splash.classList.add('hidden');
+                    splash.classList.remove('opacity-0');
+                    // Notifikasi Sambutan Otomatis Berdurasi Tepat 6 Detik (6000 ms)
+                    showToast('<b>Selamat datang di SPMB SDN 22 Tanah Keras</b><br><span class="text-xs opacity-95 italic font-normal font-sans text-amber-200">"Motto : Melayani Dengan Hati, Pendidikan Berkualitas Prestasi Pasti"</span>', 'success', 6000);
+                }, 500);
+            }
+        }
+
+        function saveAndTestGASUrl() {
+            const urlInput = (document.getElementById('setting-gas-url')?.value || '').trim();
+            if (!urlInput) {
+                showToast('Masukkan URL Google Apps Script yang valid!', 'warning');
+                return;
+            }
+            gasWebAppUrl = urlInput;
+            localStorage.setItem('SPMB_GAS_URL', gasWebAppUrl);
+            fetchDataFromGAS(true);
+        }
+
+        function updateGASStatusBadge(isConnected) {
+            const badge = document.getElementById('gas-status-badge');
+            if (badge) {
+                if (isConnected) {
+                    badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
+                    badge.innerText = 'Terhubung ke Google Sheet';
+                } else {
+                    badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800';
+                    badge.innerText = 'Koneksi Terputus';
+                }
+            }
+        }
+
+        /* ========================================================= */
+        /* RESET CEK STATUS SEARCH FORM                              */
+        /* ========================================================= */
+        function resetStatusSearch() {
+            const input = document.getElementById('input-search-status');
+            const container = document.getElementById('status-result-container');
+            if (input) input.value = '';
+            if (container) {
+                container.innerHTML = '';
+                container.classList.add('hidden');
+            }
+        }
+
+        /* ========================================================= */
+        /* NAVIGATION & TAB SWITCHING LOGIC                         */
+        /* ========================================================= */
+        function switchTab(tabName, autoResetStatus = true) {
+            if (autoResetStatus) {
+                resetStatusSearch();
+            }
+
+            if (tabName === 'admin' && !isAdminLoggedIn) {
+                openAdminAuth();
+                return;
+            }
+
+            const tabs = ['beranda', 'daftar', 'status', 'admin'];
+            
+            tabs.forEach(tab => {
+                const el = document.getElementById(`tab-${tab}`);
+                const navBtn = document.getElementById(`nav-${tab}`);
+                const mobBtn = document.getElementById(`mob-nav-${tab}`);
+                
+                if (tab === tabName) {
+                    if (el) el.classList.remove('hidden');
+                    if (navBtn) {
+                        navBtn.classList.add('text-brand-700', 'bg-white', 'shadow-sm', 'font-semibold');
+                        navBtn.classList.remove('text-slate-600');
+                    }
+                    if (mobBtn) {
+                        mobBtn.className = "flex flex-col items-center justify-center py-1.5 px-4 rounded-xl transition-all text-brand-700 font-bold bg-brand-50";
+                    }
+                } else {
+                    if (el) el.classList.add('hidden');
+                    if (navBtn) {
+                        navBtn.classList.remove('text-brand-700', 'bg-white', 'shadow-sm', 'font-semibold');
+                        navBtn.classList.add('text-slate-600');
+                    }
+                    if (mobBtn) {
+                        mobBtn.className = "flex flex-col items-center justify-center py-1.5 px-4 rounded-xl transition-all text-slate-500 hover:text-slate-800";
+                    }
+                }
+            });
+
+            const mobBottomNav = document.getElementById('mobile-bottom-nav');
+            if (mobBottomNav) {
+                if (tabName === 'admin' && isAdminLoggedIn) {
+                    mobBottomNav.classList.add('hidden');
+                } else {
+                    mobBottomNav.classList.remove('hidden');
+                }
+            }
+
+            if (tabName === 'admin') {
+                if (isAdminLoggedIn) {
+                    const header = document.getElementById('main-header');
+                    const footer = document.getElementById('main-footer');
+                    const container = document.getElementById('main-container');
+                    document.body.classList.add('overflow-hidden');
+                    if (header) header.classList.add('hidden');
+                    if (footer) footer.classList.add('hidden');
+                    if (container) container.className = "w-full p-0 flex-grow h-screen overflow-hidden";
+                    renderAdminDashboard();
+                }
+            } else {
+                document.body.classList.remove('overflow-hidden');
+                const header = document.getElementById('main-header');
+                const footer = document.getElementById('main-footer');
+                const container = document.getElementById('main-container');
+                if (header) header.classList.remove('hidden');
+                if (footer) footer.classList.remove('hidden');
+                if (container) container.className = "flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full transition-all duration-300";
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchAdminSubtab(subtab) {
+            const views = ['ringkasan', 'pendaftar', 'pengaturan'];
+            views.forEach(v => {
+                const viewEl = document.getElementById(`admin-view-${v}`);
+                const navBtn = document.getElementById(`admin-subnav-${v}`);
+                if (v === subtab) {
+                    if (viewEl) viewEl.classList.remove('hidden');
+                    if (navBtn) {
+                        navBtn.className = "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-brand-600 text-white font-semibold text-xs transition shadow-sm";
+                    }
+                } else {
+                    if (viewEl) viewEl.classList.add('hidden');
+                    if (navBtn) {
+                        navBtn.className = "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 font-semibold text-xs transition";
+                    }
+                }
+            });
+
+            const titleEl = document.getElementById('admin-subtab-title');
+            if (titleEl) {
+                if (subtab === 'ringkasan') titleEl.innerText = 'Ringkasan & Dashboard';
+                else if (subtab === 'pendaftar') titleEl.innerText = 'Kelola Data Pendaftar';
+                else if (subtab === 'pengaturan') titleEl.innerText = 'Pengaturan Sistem & Kuota SPMB';
+            }
+
+            const scrollArea = document.getElementById('admin-main-scroll-area');
+            if (scrollArea) scrollArea.scrollTop = 0;
+
+            if (subtab === 'pendaftar' || subtab === 'ringkasan') {
+                renderAdminDashboard();
+            }
+        }
+
+        function renderAdminDashboard() {
+            renderAdminStats();
+            renderAdminQuickTable();
+            renderAdminTable();
+        }
+
+        function renderAdminStats() {
+            const total = studentsData.length;
+            const accepted = studentsData.filter(s => s.status === 'Diterima').length;
+            const pending = studentsData.filter(s => s.status === 'Menunggu Verifikasi').length;
+            const male = studentsData.filter(s => s.jk === 'Laki-laki').length;
+            const female = studentsData.filter(s => s.jk === 'Perempuan').length;
+
+            if (document.getElementById('admin-stat-total')) document.getElementById('admin-stat-total').innerText = total;
+            if (document.getElementById('admin-stat-accepted')) document.getElementById('admin-stat-accepted').innerText = accepted;
+            if (document.getElementById('admin-stat-pending')) document.getElementById('admin-stat-pending').innerText = pending;
+            if (document.getElementById('admin-stat-male')) document.getElementById('admin-stat-male').innerText = male;
+            if (document.getElementById('admin-stat-female')) document.getElementById('admin-stat-female').innerText = female;
+        }
+
+        function renderAdminQuickTable() {
+            const tbody = document.getElementById('admin-quick-table-body');
+            if (!tbody) return;
+
+            const recentStudents = studentsData.slice(0, 5);
+            if (recentStudents.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada data pendaftar.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = recentStudents.map(s => {
+                let badgeClass = 'bg-amber-100 text-amber-800';
+                if (s.status === 'Diterima') badgeClass = 'bg-emerald-100 text-emerald-800';
+                if (s.status === 'Cadangan') badgeClass = 'bg-blue-100 text-blue-800';
+                if (s.status === 'Ditolak') badgeClass = 'bg-rose-100 text-rose-800';
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="p-3 font-bold font-mono text-brand-800">${s.id}</td>
+                        <td class="p-3 font-semibold text-slate-800">${s.nama}</td>
+                        <td class="p-3 font-mono text-slate-500">${s.nik}</td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${s.status}</span></td>
+                        <td class="p-3 text-center">
+                            <button onclick="viewStudentDetail('${s.id}')" class="text-brand-600 hover:underline font-bold text-xs">Detail</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderAdminTable() {
+            const search = (document.getElementById('admin-search-table')?.value || '').toLowerCase();
+            const filterStatus = document.getElementById('admin-filter-status')?.value || '';
+            const filterJk = document.getElementById('admin-filter-jk')?.value || '';
+
+            const tbody = document.getElementById('admin-table-body');
+            const emptyState = document.getElementById('admin-empty-table');
+
+            if (!tbody) return;
+
+            let filtered = studentsData.filter(s => {
+                const matchSearch = s.nama.toLowerCase().includes(search) || 
+                                    s.nik.includes(search) || 
+                                    s.id.toLowerCase().includes(search) ||
+                                    s.noHp.includes(search);
+                const matchStatus = filterStatus ? s.status === filterStatus : true;
+                const matchJk = filterJk ? s.jk === filterJk : true;
+                return matchSearch && matchStatus && matchJk;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                if (emptyState) emptyState.classList.remove('hidden');
+                return;
+            }
+
+            if (emptyState) emptyState.classList.add('hidden');
+            tbody.innerHTML = filtered.map((s, idx) => {
+                let badgeClass = 'bg-amber-100 text-amber-800';
+                if (s.status === 'Diterima') badgeClass = 'bg-emerald-100 text-emerald-800';
+                if (s.status === 'Cadangan') badgeClass = 'bg-blue-100 text-blue-800';
+                if (s.status === 'Ditolak') badgeClass = 'bg-rose-100 text-rose-800';
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="p-3.5 text-center text-slate-400 font-bold">${idx + 1}</td>
+                        <td class="p-3.5">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-lg bg-slate-200 overflow-hidden flex items-center justify-center shrink-0">
+                                    ${s.foto ? `<img src="${s.foto}" class="w-full h-full object-cover">` : `<i class="fa-solid fa-user text-slate-400 text-xs"></i>`}
+                                </div>
+                                <div>
+                                    <span class="font-bold text-slate-900 block">${s.id}</span>
+                                    <span class="text-[10px] text-slate-400">${s.tglDaftar}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="p-3.5">
+                            <span class="font-bold text-slate-800 block">${s.nama}</span>
+                            <span class="text-[10px] text-slate-500 font-mono">NIK: ${s.nik} (${s.jk})</span>
+                        </td>
+                        <td class="p-3.5">
+                            <span>${s.tempatLahir}, ${formatIndoDate(s.tglLahir)}</span>
+                        </td>
+                        <td class="p-3.5">
+                            <span class="text-slate-700 block">Ayah: ${s.namaAyah}</span>
+                            <span class="text-slate-500 text-[10px]">Ibu: ${s.namaIbu}</span>
+                        </td>
+                        <td class="p-3.5 font-mono text-slate-600">
+                            <a href="https://wa.me/${formatWaNumber(s.noHp)}" target="_blank" class="text-emerald-600 hover:underline flex items-center gap-1">
+                                <i class="fa-brands fa-whatsapp"></i> ${s.noHp}
+                            </a>
+                        </td>
+                        <td class="p-3.5 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${badgeClass}">
+                                ${s.status}
+                            </span>
+                        </td>
+                        <td class="p-3.5 text-center">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="viewStudentDetail('${s.id}')" title="Lihat Rincian" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 flex items-center justify-center transition">
+                                    <i class="fa-solid fa-eye text-xs"></i>
+                                </button>
+                                <button onclick="openEditStudent('${s.id}')" title="Edit Data" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-700 text-slate-600 flex items-center justify-center transition">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="generateSinglePDF('${s.id}')" title="Unduh PDF" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 flex items-center justify-center transition">
+                                    <i class="fa-solid fa-download text-xs"></i>
+                                </button>
+                                <button onclick="deleteStudent('${s.id}')" title="Hapus Siswa" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 flex items-center justify-center transition">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function handleRegistrationSubmit(event) {
+            event.preventDefault();
+
+            if (!isRegistrationOpen) {
+                showToast('Mohon Maaf Pendaftaran Sudah di Tutup', 'warning');
+                return;
+            }
+            
+            const nik = document.getElementById('reg-nik').value.trim();
+            const noKk = document.getElementById('reg-nokk').value.trim();
+
+            const isDuplicate = studentsData.some(s => s.nik === nik);
+            if (isDuplicate) {
+                showToast(`NIK ${nik} sudah terdaftar dalam sistem SPMB! Silakan cek status di menu Cek Status.`, 'warning');
+                return;
+            }
+
+            const submitBtn = document.getElementById('btn-submit-form');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Memproses & Mengunggah...`;
+            }
+
+            // Generate No Registrasi Otomatis berdasarkan Tahun Berjalan (SPMB-SDN22TK-YYYYXX)
+            const currentYear = new Date().getFullYear();
+            const countThisYear = studentsData.filter(s => s.id.includes(currentYear.toString())).length;
+            const newSeqNumber = (countThisYear + 1).toString().padStart(2, '0');
+            const newStudentId = `SPMB-SDN22TK-${currentYear}${newSeqNumber}`;
+            
+            const newStudent = {
+                id: newStudentId,
+                tahunPelajaran: tahunAjaranAktif,
+                nama: document.getElementById('reg-nama').value.trim(),
+                nik: nik,
+                jk: document.getElementById('reg-jk').value,
+                tempatLahir: document.getElementById('reg-tempat-lahir').value.trim(),
+                tglLahir: document.getElementById('reg-tgl-lahir').value,
+                agama: document.getElementById('reg-agama').value,
+                sekolahAsal: document.getElementById('reg-sekolah-asal').value.trim() || 'Tidak Ada',
+                noKk: noKk,
+                noHp: document.getElementById('reg-nohp').value.trim(),
+                alamat: document.getElementById('reg-alamat').value.trim(),
+                namaAyah: document.getElementById('reg-nama-ayah').value.trim(),
+                pendidikanAyah: document.getElementById('reg-pend-ayah').value,
+                pekerjaanAyah: document.getElementById('reg-pekerjaan-ayah').value.trim() || '-',
+                namaIbu: document.getElementById('reg-nama-ibu').value.trim(),
+                pendidikanIbu: document.getElementById('reg-pend-ibu').value,
+                pekerjaanIbu: document.getElementById('reg-pekerjaan-ibu').value.trim() || '-',
+                foto: '',
+                fotoBase64: tempBase64Photo,
+                status: 'Menunggu Verifikasi',
+                tglDaftar: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+            };
+
+            // Kirim ke Google Apps Script
+            if (gasWebAppUrl) {
+                showToast('Mengirim data & mengunggah foto ke Google Drive...', 'info');
+                try {
+                    const response = await fetch(gasWebAppUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'registerStudent', student: newStudent })
+                    });
+                    const resJson = await response.json();
+                    if (resJson.success && resJson.student) {
+                        newStudent.foto = resJson.student.foto || '';
+                    }
+                } catch (err) {
+                    console.error('GAS Post Register Error:', err);
+                    showToast('Data tersimpan secara lokal. Pastikan koneksi internet stabil!', 'warning');
+                }
+            }
+
+            delete newStudent.fotoBase64;
+            studentsData.unshift(newStudent);
+            updatePublicStats();
+            renderAdminDashboard();
+
+            document.getElementById('form-pendaftaran').reset();
+            document.getElementById('foto-preview-box').innerHTML = '<i class="fa-solid fa-image text-3xl"></i>';
+            document.getElementById('age-preview').innerText = '';
+            tempBase64Photo = '';
+
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Kirim Pendaftaran`;
+            }
+
+            showToast('Pendaftaran Berhasil Terkirim!', 'success');
+            switchTab('status', false);
+            displayStatusResult(newStudent);
+            const searchInput = document.getElementById('input-search-status');
+            if (searchInput) searchInput.value = newStudent.id;
+        }
+
+        function calculateAgePreview() {
+            const tglVal = document.getElementById('reg-tgl-lahir')?.value;
+            const previewEl = document.getElementById('age-preview');
+            if (!tglVal || !previewEl) return;
+            
+            const birthDate = new Date(tglVal);
+            const targetDate = new Date('2026-07-01');
+            
+            let years = targetDate.getFullYear() - birthDate.getFullYear();
+            let months = targetDate.getMonth() - birthDate.getMonth();
+            if (months < 0 || (months === 0 && targetDate.getDate() < birthDate.getDate())) {
+                years--;
+                months += 12;
+            }
+
+            if (years < 6) {
+                previewEl.innerHTML = `<span class="text-rose-600 font-semibold">Usia: ${years} thn ${months} bln (per 1 Juli 2026) - Di bawah 6 tahun (butuh rekomendasi).</span>`;
+            } else {
+                previewEl.innerHTML = `<span class="text-emerald-600 font-semibold">Usia: ${years} thn ${months} bln (per 1 Juli 2026) - Memenuhi syarat.</span>`;
+            }
+        }
+
+        function previewStudentPhoto(event) {
+            const file = event.target.files[0];
+            if (file) {
+                // Indikator visual saat proses kompresi berlangsung
+                const previewBox = document.getElementById('foto-preview-box');
+                if (previewBox) {
+                    previewBox.innerHTML = `<div class="text-center text-xs text-brand-600"><i class="fa-solid fa-spinner animate-spin text-xl mb-1"></i><br>Mengompres...</div>`;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        // OTOMATIS KOMPRES FOTO DENGAN CANVAS
+                        const canvas = document.createElement('canvas');
+                        const MAX_WIDTH = 800;
+                        const MAX_HEIGHT = 800;
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > height) {
+                            if (width > MAX_WIDTH) {
+                                height *= MAX_WIDTH / width;
+                                width = MAX_WIDTH;
+                            }
+                        } else {
+                            if (height > MAX_HEIGHT) {
+                                width *= MAX_HEIGHT / height;
+                                height = MAX_HEIGHT;
+                            }
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        // Export ke JPEG dengan kualitas 0.7 (ringan & cepat diunggah)
+                        tempBase64Photo = canvas.toDataURL('image/jpeg', 0.7);
+
+                        if (previewBox) {
+                            previewBox.innerHTML = `<img src="${tempBase64Photo}" class="w-full h-full object-cover">`;
+                        }
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleCheckStatus(event) {
+            if (event) event.preventDefault();
+            const inputVal = (document.getElementById('input-search-status')?.value || '').trim().toLowerCase();
+            if (!inputVal) {
+                showToast('Masukkan NIK atau Nomor Registrasi terlebih dahulu!', 'warning');
+                return;
+            }
+
+            const student = studentsData.find(s => 
+                s.id.toLowerCase() === inputVal || 
+                s.nik.toLowerCase() === inputVal
+            );
+
+            if (student) {
+                displayStatusResult(student);
+                showToast('Data pendaftar ditemukan!', 'success');
+            } else {
+                const container = document.getElementById('status-result-container');
+                if (container) {
+                    container.classList.remove('hidden');
+                    container.innerHTML = `
+                        <div class="bg-white p-6 rounded-3xl border border-rose-200 text-center space-y-3 shadow-sm">
+                            <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <h4 class="font-bold text-slate-800 text-base">Data Tidak Ditemukan</h4>
+                            <p class="text-xs text-slate-500">Tidak ada pendaftar dengan NIK atau ID Registrasi "<b>${inputVal.toUpperCase()}</b>". Pastikan data yang dimasukkan sudah benar.</p>
+                        </div>
+                    `;
+                }
+                showToast('Data pendaftar tidak ditemukan!', 'error');
+            }
+        }
+
+        function displayStatusResult(student) {
+            const container = document.getElementById('status-result-container');
+            if (!container) return;
+            container.classList.remove('hidden');
+
+            let badgeColor = 'bg-amber-100 text-amber-800 border-amber-200';
+            let iconStatus = 'fa-hourglass-half text-amber-600';
+            let descStatus = 'Berkas Anda sedang dalam proses verifikasi oleh panitia SPMB SDN 22 Tanah Keras.';
+
+            if (student.status === 'Diterima') {
+                badgeColor = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                iconStatus = 'fa-circle-check text-emerald-600';
+                descStatus = 'SELAMAT! Calon peserta didik dinyatakan DITERIMA di SDN 22 Tanah Keras.';
+            } else if (student.status === 'Cadangan') {
+                badgeColor = 'bg-blue-100 text-blue-800 border-blue-200';
+                iconStatus = 'fa-user-clock text-blue-600';
+                descStatus = 'Calon siswa masuk dalam daftar CADANGAN. Pantau pengumuman lebih lanjut.';
+            } else if (student.status === 'Ditolak') {
+                badgeColor = 'bg-rose-100 text-rose-800 border-rose-200';
+                iconStatus = 'fa-circle-xmark text-rose-600';
+                descStatus = 'Mohon maaf, berkas belum memenuhi syarat penerimaan.';
+            }
+
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <div class="w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                                ${student.foto ? `<img src="${student.foto}" class="w-full h-full object-cover">` : `<i class="fa-solid fa-user text-2xl text-slate-400"></i>`}
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-slate-400">NOMOR REGISTRASI</span>
+                                <h3 class="text-xl font-extrabold text-slate-900">${student.id}</h3>
+                                <p class="text-xs text-slate-500">Tgl Daftar: ${student.tglDaftar}</p>
+                            </div>
+                        </div>
+
+                        <div class="px-4 py-2 rounded-2xl border ${badgeColor} font-bold text-xs flex items-center gap-2">
+                            <i class="fa-solid ${iconStatus}"></i> ${student.status}
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+                        <strong class="font-bold block text-slate-900 mb-0.5">Informasi Hasil Seleksi:</strong>
+                        ${descStatus}
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div class="space-y-2 p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                            <div><span class="text-slate-400 block">Nama Calon Siswa</span><strong class="text-slate-800 font-semibold">${student.nama}</strong></div>
+                            <div><span class="text-slate-400 block">NIK Siswa</span><strong class="text-slate-800 font-semibold">${student.nik}</strong></div>
+                            <div><span class="text-slate-400 block">Jenis Kelamin</span><strong class="text-slate-800 font-semibold">${student.jk}</strong></div>
+                            <div><span class="text-slate-400 block">Tempat, Tanggal Lahir</span><strong class="text-slate-800 font-semibold">${student.tempatLahir}, ${formatIndoDate(student.tglLahir)}</strong></div>
+                        </div>
+
+                        <div class="space-y-2 p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                            <div><span class="text-slate-400 block">Nama Orang Tua</span><strong class="text-slate-800 font-semibold">Ayah: ${student.namaAyah} | Ibu: ${student.namaIbu}</strong></div>
+                            <div><span class="text-slate-400 block">No. WhatsApp</span><strong class="text-slate-800 font-semibold">${student.noHp}</strong></div>
+                            <div><span class="text-slate-400 block">Sekolah Asal (TK)</span><strong class="text-slate-800 font-semibold">${student.sekolahAsal}</strong></div>
+                            <div><span class="text-slate-400 block">Alamat</span><strong class="text-slate-800 font-semibold">${student.alamat}</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex flex-wrap gap-3">
+                        <button onclick="generateSinglePDF('${student.id}')" class="px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-md flex items-center gap-2">
+                            <i class="fa-solid fa-file-pdf"></i> Unduh Bukti Pendaftaran (PDF)
+                        </button>
+                        <button onclick="window.print()" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition flex items-center gap-2">
+                            <i class="fa-solid fa-print"></i> Cetak Langsung
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openAdminAuth() {
+            if (isAdminLoggedIn) {
+                switchTab('admin');
+            } else {
+                const modal = document.getElementById('modal-admin-auth');
+                if (modal) modal.classList.remove('hidden');
+            }
+        }
+
+        function closeAdminAuth() {
+            const modal = document.getElementById('modal-admin-auth');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function togglePassVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            if (input) input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const user = (document.getElementById('admin-user')?.value || '').trim().toLowerCase();
+            const pass = (document.getElementById('admin-pass')?.value || '').trim();
+
+            if (user === 'sdn22tk' && pass === '12345') {
+                isAdminLoggedIn = true;
+                closeAdminAuth();
+                showToast('Login Admin Berhasil!', 'success');
+                switchTab('admin');
+            } else {
+                showToast('Username atau password admin salah!', 'error');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            document.body.classList.remove('overflow-hidden');
+            const adminUser = document.getElementById('admin-user');
+            const adminPass = document.getElementById('admin-pass');
+            if (adminUser) adminUser.value = '';
+            if (adminPass) adminPass.value = '';
+            showToast('Anda telah keluar dari panel admin.', 'info');
+            switchTab('beranda');
+        }
+
+        async function handleSaveSettings(event) {
+            event.preventDefault();
+            const tapel = (document.getElementById('setting-tapel')?.value || '').trim();
+            const kuota = parseInt(document.getElementById('setting-kuota')?.value) || 56;
+            const namaPanitia = (document.getElementById('setting-nama-panitia')?.value || '').trim();
+            const nipPanitia = (document.getElementById('setting-nip-panitia')?.value || '').trim();
+            const statusSpmb = document.getElementById('setting-status-spmb')?.value;
+
+            tahunAjaranAktif = tapel || '2026/2027';
+            kuotaTotalSpmb = kuota;
+            namaPanitiaSpmb = namaPanitia || 'Nurhayati, S.Pd.';
+            nipPanitiaSpmb = nipPanitia;
+            isRegistrationOpen = (statusSpmb === 'buka');
+
+            const statKuotaEl = document.getElementById('stat-kuota');
+            if (statKuotaEl) statKuotaEl.innerText = `${kuotaTotalSpmb} Kursi`;
+
+            const headerBadge = document.getElementById('header-status-badge');
+            if (headerBadge) {
+                if (isRegistrationOpen) {
+                    headerBadge.className = 'text-xs text-emerald-600 font-semibold flex items-center gap-1';
+                    headerBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Pendaftaran Dibuka`;
+                } else {
+                    headerBadge.className = 'text-xs text-rose-600 font-semibold flex items-center gap-1';
+                    headerBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Pendaftaran Ditutup`;
+                }
+            }
+
+            // Sync to Google Script
+            if (gasWebAppUrl) {
+                try {
+                    await fetch(gasWebAppUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'saveSettings',
+                            settings: { tapel: tahunAjaranAktif, kuota: kuotaTotalSpmb, namaPanitia: namaPanitiaSpmb, nipPanitia: nipPanitiaSpmb, statusSpmb: statusSpmb }
+                        })
+                    });
+                } catch (err) {
+                    console.error('Save Settings GAS Error:', err);
+                }
+            }
+
+            showToast('Pengaturan SPMB berhasil disimpan!', 'success');
+        }
+
+        function viewStudentDetail(id) {
+            const student = studentsData.find(s => s.id === id);
+            if (!student) return;
+
+            const modal = document.getElementById('modal-detail-siswa');
+            const content = document.getElementById('modal-detail-content');
+
+            content.innerHTML = `
+                <div class="flex flex-col sm:flex-row gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div class="w-20 h-24 rounded-xl bg-slate-200 border overflow-hidden shrink-0 flex items-center justify-center">
+                        ${student.foto ? `<img src="${student.foto}" class="w-full h-full object-cover">` : `<i class="fa-solid fa-user text-3xl text-slate-400"></i>`}
+                    </div>
+                    <div class="text-center sm:text-left space-y-1">
+                        <span class="px-2 py-0.5 rounded bg-brand-100 text-brand-800 text-[10px] font-bold">${student.id}</span>
+                        <h4 class="text-lg font-bold text-slate-900">${student.nama}</h4>
+                        <p class="text-xs text-slate-500">NIK: ${student.nik} | No. KK: ${student.noKk}</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="p-3 bg-slate-50 rounded-xl"><strong>TTL:</strong> ${student.tempatLahir}, ${formatIndoDate(student.tglLahir)}</div>
+                    <div class="p-3 bg-slate-50 rounded-xl"><strong>Jenis Kelamin:</strong> ${student.jk}</div>
+                    <div class="p-3 bg-slate-50 rounded-xl"><strong>Agama:</strong> ${student.agama}</div>
+                    <div class="p-3 bg-slate-50 rounded-xl"><strong>Asal TK:</strong> ${student.sekolahAsal}</div>
+                    <div class="p-3 bg-slate-50 rounded-xl"><strong>Ayah:</strong> ${student.namaAyah} (${student.pendidikanAyah} - ${student.pekerjaanAyah})</div>
+                    <div class="p-3 bg-slate-50 rounded-xl"><strong>Ibu:</strong> ${student.namaIbu} (${student.pendidikanIbu} - ${student.pekerjaanIbu})</div>
+                    <div class="p-3 bg-slate-50 rounded-xl col-span-2"><strong>Alamat:</strong> ${student.alamat}</div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+                    <label class="block text-xs font-bold text-amber-900">Ubah Status Penerimaan:</label>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="quickUpdateStatus('${student.id}', 'Diterima')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700">Diterima</button>
+                        <button onclick="quickUpdateStatus('${student.id}', 'Menunggu Verifikasi')" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold text-xs hover:bg-amber-700">Menunggu Verifikasi</button>
+                        <button onclick="quickUpdateStatus('${student.id}', 'Cadangan')" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-bold text-xs hover:bg-blue-700">Cadangan</button>
+                        <button onclick="quickUpdateStatus('${student.id}', 'Ditolak')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold text-xs hover:bg-rose-700">Ditolak</button>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button onclick="generateSinglePDF('${student.id}')" class="px-4 py-2 rounded-xl bg-brand-600 text-white font-bold text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-pdf"></i> Download PDF
+                    </button>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModalDetail() {
+            document.getElementById('modal-detail-siswa')?.classList.add('hidden');
+        }
+
+        async function quickUpdateStatus(id, newStatus) {
+            const index = studentsData.findIndex(s => s.id === id);
+            if (index !== -1) {
+                studentsData[index].status = newStatus;
+                showToast(`Status ${id} berhasil diubah menjadi: ${newStatus}`, 'success');
+                closeModalDetail();
+                renderAdminDashboard();
+                updatePublicStats();
+
+                if (gasWebAppUrl) {
+                    try {
+                        await fetch(gasWebAppUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify({ action: 'updateStatus', id: id, status: newStatus })
+                        });
+                    } catch (err) {
+                        console.error('GAS Update Status Error:', err);
+                    }
+                }
+            }
+        }
+
+        function openEditStudent(id) {
+            const student = studentsData.find(s => s.id === id);
+            if (!student) return;
+
+            document.getElementById('edit-id').value = student.id;
+            document.getElementById('edit-nama').value = student.nama;
+            document.getElementById('edit-nik').value = student.nik;
+            document.getElementById('edit-jk').value = student.jk;
+            document.getElementById('edit-sekolah').value = student.sekolahAsal;
+            document.getElementById('edit-ayah').value = student.namaAyah;
+            document.getElementById('edit-ibu').value = student.namaIbu;
+            document.getElementById('edit-nohp').value = student.noHp;
+            document.getElementById('edit-status').value = student.status;
+            document.getElementById('edit-alamat').value = student.alamat;
+
+            document.getElementById('modal-edit-siswa')?.classList.remove('hidden');
+        }
+
+        function closeModalEdit() {
+            document.getElementById('modal-edit-siswa')?.classList.add('hidden');
+        }
+
+        async function handleSaveEdit(event) {
+            event.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const index = studentsData.findIndex(s => s.id === id);
+
+            if (index !== -1) {
+                studentsData[index].nama = document.getElementById('edit-nama').value.trim();
+                studentsData[index].nik = document.getElementById('edit-nik').value.trim();
+                studentsData[index].jk = document.getElementById('edit-jk').value;
+                studentsData[index].sekolahAsal = document.getElementById('edit-sekolah').value.trim();
+                studentsData[index].namaAyah = document.getElementById('edit-ayah').value.trim();
+                studentsData[index].namaIbu = document.getElementById('edit-ibu').value.trim();
+                studentsData[index].noHp = document.getElementById('edit-nohp').value.trim();
+                studentsData[index].status = document.getElementById('edit-status').value;
+                studentsData[index].alamat = document.getElementById('edit-alamat').value.trim();
+
+                const updatedStudent = studentsData[index];
+
+                closeModalEdit();
+                renderAdminDashboard();
+                updatePublicStats();
+                showToast('Data siswa berhasil diperbarui!', 'success');
+
+                if (gasWebAppUrl) {
+                    try {
+                        await fetch(gasWebAppUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify({ action: 'updateStudentData', student: updatedStudent })
+                        });
+                    } catch (err) {
+                        console.error('GAS Update Data Error:', err);
+                    }
+                }
+            }
+        }
+
+        async function deleteStudent(id) {
+            const student = studentsData.find(s => s.id === id);
+            if (!student) return;
+
+            if (confirm(`Apakah Anda yakin ingin menghapus data siswa ${student.nama} (${id})?`)) {
+                studentsData = studentsData.filter(s => s.id !== id);
+                renderAdminDashboard();
+                updatePublicStats();
+                showToast(`Data siswa ${id} telah dihapus.`, 'info');
+
+                if (gasWebAppUrl) {
+                    try {
+                        await fetch(gasWebAppUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify({ action: 'deleteStudent', id: id })
+                        });
+                    } catch (err) {
+                        console.error('GAS Delete Student Error:', err);
+                    }
+                }
+            }
+        }
+
+        function generateSinglePDF(studentId) {
+            const student = studentsData.find(s => s.id === studentId);
+            if (!student) {
+                showToast('Data siswa tidak ditemukan.', 'error');
+                return;
+            }
+
+            if (document.getElementById('pdf-tapel-header')) document.getElementById('pdf-tapel-header').innerText = student.tahunPelajaran || tahunAjaranAktif;
+            document.getElementById('pdf-no-reg').innerText = student.id;
+            document.getElementById('pdf-tgl-daftar').innerText = student.tglDaftar || '28 Agustus 2026';
+            document.getElementById('pdf-nama').innerText = student.nama;
+            document.getElementById('pdf-nik').innerText = student.nik;
+            document.getElementById('pdf-jk').innerText = student.jk;
+            document.getElementById('pdf-ttl').innerText = `${student.tempatLahir}, ${formatIndoDate(student.tglLahir)}`;
+            document.getElementById('pdf-agama').innerText = student.agama;
+            document.getElementById('pdf-sekolah').innerText = student.sekolahAsal;
+            document.getElementById('pdf-nokk').innerText = student.noKk;
+            document.getElementById('pdf-nama-ayah').innerText = student.namaAyah;
+            document.getElementById('pdf-pendidikan-ayah').innerText = student.pendidikanAyah || '-';
+            document.getElementById('pdf-pekerjaan-ayah').innerText = student.pekerjaanAyah || '-';
+            document.getElementById('pdf-nama-ibu').innerText = student.namaIbu;
+            document.getElementById('pdf-pendidikan-ibu').innerText = student.pendidikanIbu || '-';
+            document.getElementById('pdf-pekerjaan-ibu').innerText = student.pekerjaanIbu || '-';
+            document.getElementById('pdf-nohp').innerText = student.noHp;
+            document.getElementById('pdf-alamat').innerText = student.alamat;
+            document.getElementById('pdf-ttd-wali').innerText = `( ${student.namaAyah || student.namaIbu || 'Orang Tua'} )`;
+            document.getElementById('pdf-tgl-ttd').innerText = student.tglDaftar || '28 Agustus 2026';
+            document.getElementById('pdf-nama-panitia').innerText = namaPanitiaSpmb;
+            document.getElementById('pdf-nip-panitia').innerText = nipPanitiaSpmb ? `NIP. ${nipPanitiaSpmb}` : '';
+
+            const fotoBox = document.getElementById('pdf-foto-container');
+            if (student.foto) {
+                fotoBox.innerHTML = `<img src="${student.foto}" style="width:100%; height:100%; object-fit:cover;">`;
+            } else {
+                fotoBox.innerHTML = `<span style="font-size:7pt; color:#94a3b8;">FOTO 3X4</span>`;
+            }
+
+            const pdfContainer = document.getElementById('pdf-printable-container');
+            const rekapContainer = document.getElementById('rekap-printable-container');
+            
+            if (rekapContainer) {
+                rekapContainer.classList.add('hidden');
+                rekapContainer.classList.remove('active-print');
+            }
+            if (pdfContainer) {
+                pdfContainer.classList.remove('hidden');
+                pdfContainer.classList.add('offscreen-print');
+            }
+
+            showToast('Sedang membuat file PDF...', 'info');
+
+            const element = document.getElementById('pdf-content');
+            const opt = {
+                margin:       [5, 5, 5, 5],
+                filename:     `Bukti_SPMB_${student.id}_${student.nama.replace(/\s+/g, '_')}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak:    { mode: 'avoid-all' }
+            };
+
+            const resetPdfContainer = () => {
+                if (pdfContainer) {
+                    pdfContainer.classList.add('hidden');
+                    pdfContainer.classList.remove('offscreen-print', 'active-print');
+                }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                showToast('PDF Bukti Pendaftaran berhasil diunduh!', 'success');
+                resetPdfContainer();
+            }).catch(err => {
+                showToast('Membuka jendela cetak...', 'warning');
+                if (pdfContainer) {
+                    pdfContainer.classList.remove('offscreen-print');
+                    pdfContainer.classList.add('active-print');
+                }
+                window.addEventListener('afterprint', resetPdfContainer, { once: true });
+                window.print();
+                setTimeout(resetPdfContainer, 500);
+            });
+        }
+
+        function printAdminRekap() {
+            const todayStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            
+            document.getElementById('rekap-print-tapel').innerText = tahunAjaranAktif;
+            document.getElementById('rekap-print-date').innerText = todayStr;
+            document.getElementById('rekap-print-ttd-date').innerText = todayStr;
+            document.getElementById('rekap-print-nama-panitia').innerText = namaPanitiaSpmb;
+            document.getElementById('rekap-print-nip-panitia').innerText = nipPanitiaSpmb ? `NIP. ${nipPanitiaSpmb}` : '';
+
+            document.getElementById('rekap-print-stat-total').innerText = studentsData.length;
+            document.getElementById('rekap-print-stat-accepted').innerText = studentsData.filter(s => s.status === 'Diterima').length;
+            document.getElementById('rekap-print-stat-pending').innerText = studentsData.filter(s => s.status === 'Menunggu Verifikasi').length;
+            document.getElementById('rekap-print-stat-male').innerText = studentsData.filter(s => s.jk === 'Laki-laki').length;
+            document.getElementById('rekap-print-stat-female').innerText = studentsData.filter(s => s.jk === 'Perempuan').length;
+
+            const tbody = document.getElementById('rekap-print-table-body');
+            if (tbody) {
+                tbody.innerHTML = studentsData.map((s, idx) => `
+                    <tr>
+                        <td class="border border-slate-400 p-1.5 text-center font-bold">${idx + 1}</td>
+                        <td class="border border-slate-400 p-1.5 font-mono font-bold">${s.id}</td>
+                        <td class="border border-slate-400 p-1.5 font-semibold">${s.nama}</td>
+                        <td class="border border-slate-400 p-1.5 font-mono">${s.nik}</td>
+                        <td class="border border-slate-400 p-1.5 text-center">${s.jk === 'Laki-laki' ? 'L' : 'P'}</td>
+                        <td class="border border-slate-400 p-1.5">${s.sekolahAsal}</td>
+                        <td class="border border-slate-400 p-1.5">A: ${s.namaAyah} / I: ${s.namaIbu}</td>
+                        <td class="border border-slate-400 p-1.5 font-mono">${s.noHp}</td>
+                        <td class="border border-slate-400 p-1.5 text-center font-bold">${s.status}</td>
+                    </tr>
+                `).join('');
+            }
+
+            const pdfContainer = document.getElementById('pdf-printable-container');
+            const rekapContainer = document.getElementById('rekap-printable-container');
+
+            if (pdfContainer) {
+                pdfContainer.classList.add('hidden');
+                pdfContainer.classList.remove('active-print', 'offscreen-print');
+            }
+            if (rekapContainer) {
+                rekapContainer.classList.remove('hidden');
+                rekapContainer.classList.add('active-print');
+            }
+
+            const cleanupRekap = () => {
+                if (rekapContainer) {
+                    rekapContainer.classList.add('hidden');
+                    rekapContainer.classList.remove('active-print');
+                }
+            };
+
+            window.addEventListener('afterprint', cleanupRekap, { once: true });
+            window.print();
+            setTimeout(cleanupRekap, 500);
+        }
+
+        function exportToExcel() {
+            if (studentsData.length === 0) {
+                showToast('Tidak ada data pendaftar untuk diekspor!', 'warning');
+                return;
+            }
+
+            const activeTapel = tahunAjaranAktif || '2026/2027';
+
+            let excelContent = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="UTF-8">
+                    <!--[if gte mso 9]>
+                    <xml>
+                        <x:ExcelWorkbook>
+                            <x:ExcelWorksheets>
+                                <x:ExcelWorksheet>
+                                    <x:Name>Data Pendaftar SPMB</x:Name>
+                                    <x:WorksheetOptions>
+                                        <x:DisplayGridlines/>
+                                    </x:WorksheetOptions>
+                                </x:ExcelWorksheet>
+                            </x:ExcelWorksheets>
+                        </x:ExcelWorkbook>
+                    </xml>
+                    <![endif]-->
+                    <style>
+                        table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; font-size: 10pt; }
+                        th { background-color: #0369a1; color: #ffffff; font-weight: bold; text-align: center; border: 1px solid #000000; padding: 8px; }
+                        td { border: 1px solid #000000; padding: 6px; text-align: left; vertical-align: middle; }
+                        .text-center { text-align: center; }
+                        .title { font-size: 14pt; font-weight: bold; text-align: center; margin-bottom: 4px; }
+                        .subtitle { font-size: 11pt; font-weight: bold; text-align: center; margin-bottom: 15px; color: #333333; }
+                        .num { mso-number-format:"\\@"; }
+                    </style>
+                </head>
+                <body>
+                    <div class="title">SD NEGERI 22 TANAH KERAS</div>
+                    <div class="subtitle">LAPORAN DATA PENDAFTARAN SPMB ONLINE - TAHUN AJARAN ${activeTapel}</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>ID Registrasi</th>
+                                <th>Tahun Pelajaran</th>
+                                <th>Nama Lengkap Siswa</th>
+                                <th>NIK Siswa</th>
+                                <th>Jenis Kelamin</th>
+                                <th>Tempat Lahir</th>
+                                <th>Tanggal Lahir</th>
+                                <th>Agama</th>
+                                <th>Sekolah Asal (TK)</th>
+                                <th>No. Kartu Keluarga</th>
+                                <th>Foto Drive Link</th>
+                                <th>Nama Ayah</th>
+                                <th>Pendidikan Ayah</th>
+                                <th>Pekerjaan Ayah</th>
+                                <th>Nama Ibu</th>
+                                <th>Pendidikan Ibu</th>
+                                <th>Pekerjaan Ibu</th>
+                                <th>No. WhatsApp / HP</th>
+                                <th>Alamat Lengkap</th>
+                                <th>Status Pendaftaran</th>
+                                <th>Tanggal Daftar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            studentsData.forEach((s, idx) => {
+                excelContent += `
+                    <tr>
+                        <td class="text-center">${idx + 1}</td>
+                        <td class="num">${s.id}</td>
+                        <td class="text-center">${s.tahunPelajaran || activeTapel}</td>
+                        <td>${s.nama}</td>
+                        <td class="num">${s.nik}</td>
+                        <td class="text-center">${s.jk}</td>
+                        <td>${s.tempatLahir}</td>
+                        <td class="text-center">${s.tglLahir}</td>
+                        <td>${s.agama}</td>
+                        <td>${s.sekolahAsal}</td>
+                        <td class="num">${s.noKk}</td>
+                        <td>${s.foto}</td>
+                        <td>${s.namaAyah}</td>
+                        <td>${s.pendidikanAyah || '-'}</td>
+                        <td>${s.pekerjaanAyah || '-'}</td>
+                        <td>${s.namaIbu}</td>
+                        <td>${s.pendidikanIbu || '-'}</td>
+                        <td>${s.pekerjaanIbu || '-'}</td>
+                        <td class="num">${s.noHp}</td>
+                        <td>${s.alamat}</td>
+                        <td class="text-center"><b>${s.status}</b></td>
+                        <td class="text-center">${s.tglDaftar}</td>
+                    </tr>
+                `;
+            });
+
+            excelContent += `
+                        </tbody>
+                    </table>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob([excelContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `Data_Pendaftar_SPMB_SDN22_Tanah_Keras_${new Date().toISOString().slice(0,10)}.xls`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast('Rekap data pendaftar berhasil diekspor ke format Excel (.xls)!', 'success');
+        }
+
+        function updatePublicStats() {
+            const accepted = studentsData.filter(s => s.status === 'Diterima').length;
+            const pending = studentsData.filter(s => s.status === 'Menunggu Verifikasi').length;
+
+            const statKuotaEl = document.getElementById('stat-kuota');
+            const statAccEl = document.getElementById('stat-terverifikasi');
+            const statPendEl = document.getElementById('stat-pending');
+            const headerTapelEl = document.getElementById('header-tapel-badge');
+            const formTapelEl = document.getElementById('form-header-tapel');
+
+            if (statKuotaEl) statKuotaEl.innerText = `${kuotaTotalSpmb} Kursi`;
+            if (statAccEl) statAccEl.innerText = `${accepted} Siswa`;
+            if (statPendEl) statPendEl.innerText = `${pending} Siswa`;
+            if (headerTapelEl) headerTapelEl.innerText = `TA ${tahunAjaranAktif}`;
+            if (formTapelEl) formTapelEl.innerText = tahunAjaranAktif;
+        }
+
+        function formatIndoDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            if (isNaN(date.getTime())) return dateStr;
+            return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        function formatWaNumber(phoneStr) {
+            if (!phoneStr) return '';
+            let cleaned = phoneStr.replace(/\D/g, '');
+            if (cleaned.startsWith('0')) {
+                cleaned = '62' + cleaned.slice(1);
+            }
+            return cleaned;
+        }
+
+        function showToast(message, type = 'info', duration = 4500) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            
+            let bg = 'bg-slate-900 text-white';
+            let icon = 'fa-info-circle text-sky-400';
+            
+            if (type === 'success') {
+                bg = 'bg-emerald-800 text-white';
+                icon = 'fa-circle-check text-emerald-300';
+            } else if (type === 'error') {
+                bg = 'bg-rose-800 text-white';
+                icon = 'fa-circle-xmark text-rose-300';
+            } else if (type === 'warning') {
+                bg = 'bg-amber-800 text-white';
+                icon = 'fa-triangle-exclamation text-amber-300';
+            }
+
+            toast.className = `${bg} pointer-events-auto p-4 rounded-2xl shadow-xl flex items-start gap-3 border border-white/10 transition-all duration-300 transform translate-y-2 opacity-0 text-xs sm:text-sm`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} mt-0.5 text-base shrink-0"></i>
+                <div class="flex-grow font-medium">${message}</div>
+                <button onclick="this.parentElement.remove()" class="text-white/60 hover:text-white shrink-0"><i class="fa-solid fa-xmark"></i></button>
+            `;
+
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+    </script>
+</body>
+</html>
