@@ -934,7 +934,7 @@
                 <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-50 p-2 border border-brand-100 flex items-center justify-center shadow-sm">
                     <img src="https://iili.io/CpYvzKb.png" alt="Logo Admin" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/56x56/0369a1/ffffff?text=SDN+22';">
                 </div>
-                <h3 class="text-lg font-bold text-slate-900 mt-2">Portal Admin</h3>
+                <h3 class="text-lg font-bold text-slate-900 mt-2">Panel Admin</h3>
                 <p class="text-xs text-slate-500">Masukkan username & kata sandi</p>
             </div>
 
@@ -1358,6 +1358,11 @@
             const gasInput = document.getElementById('setting-gas-url');
             if (gasInput) gasInput.value = gasWebAppUrl;
             
+            const cachedStatus = localStorage.getItem('SPMB_STATUS');
+            if (cachedStatus) {
+                isRegistrationOpen = (cachedStatus === 'buka');
+            }
+
             updatePublicStats();
             
             if (gasWebAppUrl) {
@@ -1392,6 +1397,7 @@
                         namaPanitiaSpmb = result.settings.namaPanitia || '';
                         nipPanitiaSpmb = result.settings.nipPanitia || '';
                         isRegistrationOpen = (result.settings.statusSpmb === 'buka');
+                        localStorage.setItem('SPMB_STATUS', isRegistrationOpen ? 'buka' : 'tutup');
 
                         if (document.getElementById('setting-tapel')) document.getElementById('setting-tapel').value = tahunAjaranAktif;
                         if (document.getElementById('setting-kuota')) document.getElementById('setting-kuota').value = kuotaTotalSpmb;
@@ -2129,20 +2135,10 @@
             namaPanitiaSpmb = namaPanitia;
             nipPanitiaSpmb = nipPanitia;
             isRegistrationOpen = (statusSpmb === 'buka');
+            localStorage.setItem('SPMB_STATUS', isRegistrationOpen ? 'buka' : 'tutup');
 
             const statKuotaEl = document.getElementById('stat-kuota');
             if (statKuotaEl) statKuotaEl.innerText = `${kuotaTotalSpmb} Kursi`;
-
-            const headerBadge = document.getElementById('header-status-badge');
-            if (headerBadge) {
-                if (isRegistrationOpen) {
-                    headerBadge.className = 'text-xs text-emerald-600 font-semibold flex items-center gap-1';
-                    headerBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Pendaftaran Dibuka`;
-                } else {
-                    headerBadge.className = 'text-xs text-rose-600 font-semibold flex items-center gap-1';
-                    headerBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Pendaftaran Ditutup`;
-                }
-            }
 
             if (gasWebAppUrl) {
                 try {
@@ -2593,6 +2589,18 @@
             if (statPendEl) statPendEl.innerText = `${pending} Siswa`;
             if (headerTapelEl) headerTapelEl.innerText = tahunAjaranAktif ? `TA ${tahunAjaranAktif}` : `TA -`;
             if (formTapelEl) formTapelEl.innerText = tahunAjaranAktif || `-`;
+
+            // Update status badge pendaftaran (Dibuka / Ditutup) di Header publik
+            const headerBadge = document.getElementById('header-status-badge');
+            if (headerBadge) {
+                if (isRegistrationOpen) {
+                    headerBadge.className = 'text-[10px] sm:text-xs text-emerald-600 font-semibold flex items-center gap-1 shrink-0';
+                    headerBadge.innerHTML = `<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse"></span> Pendaftaran Dibuka`;
+                } else {
+                    headerBadge.className = 'text-[10px] sm:text-xs text-rose-600 font-semibold flex items-center gap-1 shrink-0';
+                    headerBadge.innerHTML = `<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-rose-500"></span> Pendaftaran Ditutup`;
+                }
+            }
         }
 
         function formatIndoDate(dateStr) {
